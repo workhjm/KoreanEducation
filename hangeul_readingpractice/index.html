@@ -614,8 +614,6 @@ function applyPresetUnion(type){
     .map(key => STAGE_PRESETS[key])
     .filter(p => p && p.type === type);
 
-  if(!relevant.length) return;
-
   const union = new Set(relevant.flatMap(p => p.chars));
   const allChars = type === 'c' ? INITIALS : type === 'v' ? VOWELS : FINALS;
 
@@ -646,7 +644,8 @@ function toggleStagePreset(key){
       finalGroup.querySelectorAll('.chip').forEach(chip=>chip.classList.remove('disabled-group'));
     }else{
       batchimMode = 'none';
-      $$('#batchimSegment button').forEach(btn=>{
+      FINALS.forEach(ch => setChipState('f', ch, false));
+      $('#batchimSegment button').forEach(btn=>{
         btn.classList.toggle('active', btn.dataset.mode === 'none');
       });
       $('#batchimStatus').textContent = '받침 없음';
