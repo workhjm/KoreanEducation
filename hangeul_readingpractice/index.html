@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#dff5ff" />
 <title>한글 랜덤 단어 생성기</title>
+<!-- preset-state-v4 -->
 <style>
   :root{
     --bg:#eaf8ff;
@@ -314,6 +315,14 @@
     .word{font-size:clamp(54px,18vw,84px)}
     .chip{min-width:35px;min-height:35px;padding:6px 8px}
   }
+  .stage-btn.active{background:#ffd447;color:#17324d;border-color:#b77e00;box-shadow:0 0 0 2px #ffe898,0 4px 12px #e5b83e55}
+  .stage-btn.active::before{content:'✓';margin-right:5px}
+  .stage-btn.partial{background:#d7f2ff;border-color:#309dca}
+  .chip:not(.off)[data-type="c"]{background:#bcecff;border-color:#65b9df;color:#17496b}
+  .chip:not(.off)[data-type="v"]{background:#ffed9b;border-color:#dcb544;color:#634c0a}
+  .chip:not(.off)[data-type="f"]{background:#bdeee2;border-color:#58bca8;color:#205c53}
+  .chip.off{background:#edf1f4;color:#677b8b;opacity:.60}
+  .stage-btn:focus-visible,.chip:focus-visible{outline:3px solid #1b77b0;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -387,7 +396,7 @@
           <button type="button" class="stage-btn" data-preset="batchim">받침</button>
         </div>
         <div class="stage-help">
-          여러 단계를 동시에 켜면 해당 자모가 합쳐져 함께 출제됩니다. 개별 자모 버튼으로 다시 세부 조정할 수도 있습니다.
+          여러 단계를 동시에 선택할 수 있습니다. 처음 한 종류만 선택하면 나머지 기본 자모(1단계)가 자동으로 켜집니다. 개별 자모도 조절할 수 있습니다.
         </div>
       </section>
 
@@ -509,7 +518,8 @@ const autoDesc = $('#autoDesc');
 const expandBtn = $('#expandBtn');
 
 let batchimMode = 'none';
-const activePresets = new Set();
+const selected = {c:new Set(),v:new Set(),f:new Set()};
+const inventory = {c:INITIALS,v:VOWELS,f:FINALS};
 let history = [];
 let autoTimer = null;
 let soundOn = true;
@@ -526,24 +536,17 @@ function clamp(n, min, max){
 }
 
 function renderJamo(){
-  const groups = [
-    ['initialChips', INITIALS, 'c'],
-    ['vowelChips', VOWELS, 'v'],
-    ['finalChips', FINALS, 'f']
-  ];
-
-  groups.forEach(([id, chars, type])=>{
-    const holder = $('#'+id);
+  [['initialChips','c'],['vowelChips','v'],['finalChips','f']].forEach(([id,type])=>{
+    const holder = document.getElementById(id);
     holder.innerHTML = '';
-    chars.forEach(ch=>{
+    inventory[type].forEach(ch=>{
       const btn = document.createElement('button');
-      btn.className = 'chip';
       btn.type = 'button';
+      btn.className = 'chip';
       btn.dataset.type = type;
       btn.dataset.char = ch;
       btn.textContent = ch;
-      btn.setAttribute('aria-pressed','true');
-      btn.addEventListener('click', ()=>toggleChip(btn));
+      btn.addEventListener('click',()=>toggleChip(btn));
       holder.appendChild(btn);
     });
   });
@@ -551,119 +554,74 @@ function renderJamo(){
 }
 
 function getActiveChars(type){
-  return $$(`.chip[data-type="${type}"]:not(.off)`).map(el=>el.dataset.char);
+  return inventory[type].filter(ch=>selected[type].has(ch));
 }
 
 function updateCounts(){
-  $('#countC').textContent = `${getActiveChars('c').length}/${INITIALS.length} 사용`;
-  $('#countV').textContent = `${getActiveChars('v').length}/${VOWELS.length} 사용`;
-  $('#countF').textContent = `${getActiveChars('f').length}/${FINALS.length} 사용`;
-  syncPresetButtons();
-}
-
-function toggleChip(chip){
-  const type = chip.dataset.type;
-  const active = getActiveChars(type);
-  const turningOff = !chip.classList.contains('off');
-
-  if(turningOff && active.length === 1){
-    showToast(
-      type === 'c' ? '초성은 최소 1개가 필요합니다.' :
-      type === 'v' ? '중성은 최소 1개가 필요합니다.' :
-      '종성은 최소 1개가 필요합니다.'
-    );
-    return;
-  }
-
-  chip.classList.toggle('off');
-  chip.setAttribute('aria-pressed', chip.classList.contains('off') ? 'false' : 'true');
-
-  // 직접 수정한 자모 유형의 프리셋 선택은 해제하여 상태 충돌을 방지
-  for(const key of [...activePresets]){
-    const p = STAGE_PRESETS[key];
-    if(p && p.type === type) activePresets.delete(key);
-  }
-
-  updateCounts();
-  syncPresetButtons();
-  refreshWordFromSelection();
-}
-
-function setChipState(type, char, on){
-  const chip = document.querySelector(`.chip[data-type="${type}"][data-char="${char}"]`);
-  if(!chip) return;
-  chip.classList.toggle('off', !on);
-  chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-}
-
-function presetState(key){
-  return activePresets.has(key) ? 'on' : 'off';
-}
-
-function syncPresetButtons(){
-  $$('.stage-btn').forEach(btn=>{
-    const on = activePresets.has(btn.dataset.preset);
-    btn.classList.toggle('active', on);
-    btn.classList.remove('partial');
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.querySelectorAll('.chip').forEach(btn=>{
+    const type=btn.dataset.type;
+    const on=selected[type].has(btn.dataset.char);
+    btn.classList.toggle('off',!on);
+    btn.classList.toggle('disabled-group',type==='f'&&batchimMode==='none');
+    btn.setAttribute('aria-pressed',String(on));
+  });
+  [['countC','c'],['countV','v'],['countF','f']].forEach(([id,type])=>{
+    document.getElementById(id).textContent=selected[type].size+'/'+inventory[type].length+' 사용';
+  });
+  document.querySelectorAll('#batchimSegment button').forEach(btn=>{
+    const on=btn.dataset.mode===batchimMode;
+    btn.classList.toggle('active',on);
+    btn.setAttribute('aria-pressed',String(on));
+  });
+  document.getElementById('batchimStatus').textContent=batchimMode==='none'?'받침 없음':batchimMode==='always'?'받침 있음':'받침 혼합';
+  document.getElementById('finalGroup').style.opacity=batchimMode==='none'?'.72':'1';
+  document.querySelectorAll('.stage-btn').forEach(btn=>{
+    const p=STAGE_PRESETS[btn.dataset.preset];
+    const n=p.chars.filter(ch=>selected[p.type].has(ch)).length;
+    const enabled=p.type!=='f'||batchimMode!=='none';
+    const on=enabled&&n===p.chars.length;
+    const partial=enabled&&n>0&&!on;
+    btn.classList.toggle('active',on);
+    btn.classList.toggle('partial',partial);
+    btn.setAttribute('aria-pressed',on?'true':partial?'mixed':'false');
   });
 }
 
-function applyPresetUnion(type){
-  const relevant = [...activePresets]
-    .map(key => STAGE_PRESETS[key])
-    .filter(p => p && p.type === type);
+function fillDefaultPartner(type){
+  if(type==='c' && !selected.v.size) STAGE_PRESETS.v1.chars.forEach(ch=>selected.v.add(ch));
+  if(type==='v' && !selected.c.size) STAGE_PRESETS.c1.chars.forEach(ch=>selected.c.add(ch));
+  if(type==='f'){
+    if(!selected.c.size) STAGE_PRESETS.c1.chars.forEach(ch=>selected.c.add(ch));
+    if(!selected.v.size) STAGE_PRESETS.v1.chars.forEach(ch=>selected.v.add(ch));
+  }
+}
 
-  const union = new Set(relevant.flatMap(p => p.chars));
-  const allChars = type === 'c' ? INITIALS : type === 'v' ? VOWELS : FINALS;
-
-  allChars.forEach(ch => setChipState(type, ch, union.has(ch)));
+function toggleChip(chip){
+  const type=chip.dataset.type, ch=chip.dataset.char;
+  const set=selected[type];
+  if(set.has(ch)){
+    set.delete(ch);
+    if(type==='f'&&!set.size) batchimMode='none';
+  }else{
+    set.add(ch);
+    if(type==='f'&&batchimMode==='none') batchimMode='mixed';
+  }
+  updateCounts();
+  refreshWordFromSelection();
 }
 
 function toggleStagePreset(key){
-  const preset = STAGE_PRESETS[key];
-  if(!preset) return;
-
-  if(activePresets.has(key)) activePresets.delete(key);
-  else activePresets.add(key);
-
-  if(key === 'batchim'){
-    if(activePresets.has('batchim')){
-      FINALS.forEach(ch => setChipState('f', ch, true));
-      if(batchimMode === 'none') batchimMode = 'mixed';
-
-      $$('#batchimSegment button').forEach(btn=>{
-        btn.classList.toggle('active', btn.dataset.mode === batchimMode);
-      });
-      $('#batchimStatus').textContent =
-        batchimMode === 'always' ? '받침 있음' :
-        batchimMode === 'mixed' ? '받침 혼합' : '받침 없음';
-
-      const finalGroup = $('#finalGroup');
-      finalGroup.style.opacity = '1';
-      finalGroup.querySelectorAll('.chip').forEach(chip=>chip.classList.remove('disabled-group'));
-    }else{
-      batchimMode = 'none';
-      FINALS.forEach(ch => setChipState('f', ch, false));
-      $('#batchimSegment button').forEach(btn=>{
-        btn.classList.toggle('active', btn.dataset.mode === 'none');
-      });
-      $('#batchimStatus').textContent = '받침 없음';
-
-      const finalGroup = $('#finalGroup');
-      finalGroup.style.opacity = '.48';
-      finalGroup.querySelectorAll('.chip').forEach(chip=>chip.classList.add('disabled-group'));
-    }
-
-    updateCounts();
-    syncPresetButtons();
-    refreshWordFromSelection();
-    return;
+  const p=STAGE_PRESETS[key];
+  if(!p) return;
+  const set=selected[p.type];
+  const on=p.chars.every(ch=>set.has(ch)) && (p.type!=='f'||batchimMode!=='none');
+  p.chars.forEach(ch=>on?set.delete(ch):set.add(ch));
+  if(p.type==='f'){
+    if(on) batchimMode='none';
+    else if(batchimMode==='none') batchimMode='mixed';
   }
-
-  applyPresetUnion(preset.type);
+  if(!on) fillDefaultPartner(p.type);
   updateCounts();
-  syncPresetButtons();
   refreshWordFromSelection();
 }
 
@@ -701,11 +659,12 @@ function generateWord({silent=false} = {}){
   const activeF = getActiveChars('f');
 
   if(!activeI.length || !activeV.length){
-    showToast('초성과 중성을 각각 1개 이상 켜 주세요.');
+    wordEl.textContent='자음과 모음을 선택하세요';
+    wordEl.classList.remove('pop');
     return;
   }
   if(batchimMode !== 'none' && !activeF.length){
-    showToast('받침을 사용하려면 종성을 1개 이상 켜 주세요.');
+    wordEl.textContent='받침을 선택하세요';
     return;
   }
 
@@ -833,25 +792,14 @@ async function copyWord(){
 }
 
 function setBatchimMode(mode){
-  batchimMode = mode;
-  $('#batchimSegment button').forEach(btn=>{
-    btn.classList.toggle('active',btn.dataset.mode===mode);
-  });
-
-  const label = mode === 'none' ? '받침 없음' : mode === 'always' ? '받침 있음' : '받침 혼합';
-  $('#batchimStatus').textContent = label;
-
-  const finalGroup = $('#finalGroup');
-  finalGroup.style.opacity = mode === 'none' ? '.48' : '1';
-  finalGroup.querySelectorAll('.chip').forEach(chip=>{
-    chip.classList.toggle('disabled-group',mode === 'none');
-  });
-
-  if(mode === 'none') activePresets.delete('batchim');
-  else activePresets.add('batchim');
-
-  syncPresetButtons();
-  generateWord();
+  batchimMode=mode;
+  if(mode==='none') selected.f.clear();
+  else {
+    if(!selected.f.size) FINALS.forEach(ch=>selected.f.add(ch));
+    fillDefaultPartner('f');
+  }
+  updateCounts();
+  refreshWordFromSelection();
 }
 
 function getIntervalSeconds(){
@@ -966,35 +914,26 @@ $$('#batchimSegment button').forEach(btn=>{
   btn.addEventListener('click',()=>setBatchimMode(btn.dataset.mode));
 });
 
-$('.stage-btn').forEach(btn=>{
+document.querySelectorAll('.stage-btn').forEach(btn=>{
   btn.addEventListener('click',()=>toggleStagePreset(btn.dataset.preset));
 });
 
 $('#allOnBtn').addEventListener('click',()=>{
-  $$('.chip').forEach(chip=>{
-    chip.classList.remove('off');
-    chip.setAttribute('aria-pressed','true');
-  });
+  ['c','v','f'].forEach(type=>inventory[type].forEach(ch=>selected[type].add(ch)));
+  if(batchimMode==='none') batchimMode='mixed';
   updateCounts();
-  generateWord();
+  refreshWordFromSelection();
 });
 
 $('#randomSetBtn').addEventListener('click',()=>{
   ['c','v','f'].forEach(type=>{
-    const chips = $$(`.chip[data-type="${type}"]`);
-    chips.forEach(chip=>{
-      const off = Math.random() < .45;
-      chip.classList.toggle('off',off);
-      chip.setAttribute('aria-pressed',off?'false':'true');
-    });
-    if(getActiveChars(type).length===0){
-      const chosen = pick(chips);
-      chosen.classList.remove('off');
-      chosen.setAttribute('aria-pressed','true');
-    }
+    selected[type].clear();
+    if(type==='f'&&batchimMode==='none') return;
+    inventory[type].forEach(ch=>{if(Math.random()>=.45) selected[type].add(ch);});
+    if(!selected[type].size) selected[type].add(pick(inventory[type]));
   });
   updateCounts();
-  generateWord();
+  refreshWordFromSelection();
 });
 
 $('#soundToggle').addEventListener('click',()=>{
@@ -1061,29 +1000,9 @@ document.addEventListener('pointerdown',()=>{
 },{once:true});
 
 renderJamo();
-
-// 시작 시에는 어떤 학습 단계도 선택하지 않은 상태로 둡니다.
-// 프리셋 버튼을 누르면 해당 묶음이 켜지고, 여러 묶음을 동시에 선택할 수 있습니다.
-$$('.chip[data-type="c"], .chip[data-type="v"], .chip[data-type="f"]').forEach(chip=>{
-  chip.classList.add('off');
-  chip.setAttribute('aria-pressed','false');
-});
-activePresets.clear();
-batchimMode = 'none';
-
-$$('#batchimSegment button').forEach(btn=>{
-  btn.classList.toggle('active', btn.dataset.mode === 'none');
-});
-$('#batchimStatus').textContent = '받침 없음';
-
-const initialFinalGroup = $('#finalGroup');
-initialFinalGroup.style.opacity = '.48';
-initialFinalGroup.querySelectorAll('.chip').forEach(chip=>chip.classList.add('disabled-group'));
-
-updateCounts();
-syncPresetButtons();
 updateAutoText();
-wordEl.textContent = '단계를 선택하세요';
+wordEl.textContent='단계를 선택하세요';
+
 </script>
 </body>
 </html>
