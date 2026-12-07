@@ -378,13 +378,13 @@
           <span class="valuepill">복수 선택 가능</span>
         </div>
         <div class="preset-stage-wrap" id="stagePresets">
-          <button class="stage-btn" data-preset="v1">모음 1</button>
-          <button class="stage-btn" data-preset="c1">자음 1</button>
-          <button class="stage-btn" data-preset="v2">모음 2</button>
-          <button class="stage-btn" data-preset="c2">자음 2</button>
-          <button class="stage-btn" data-preset="c3">자음 3</button>
-          <button class="stage-btn" data-preset="v3">모음 3</button>
-          <button class="stage-btn" data-preset="batchim">받침</button>
+          <button type="button" class="stage-btn" data-preset="v1">모음 1</button>
+          <button type="button" class="stage-btn" data-preset="c1">자음 1</button>
+          <button type="button" class="stage-btn" data-preset="v2">모음 2</button>
+          <button type="button" class="stage-btn" data-preset="c2">자음 2</button>
+          <button type="button" class="stage-btn" data-preset="c3">자음 3</button>
+          <button type="button" class="stage-btn" data-preset="v3">모음 3</button>
+          <button type="button" class="stage-btn" data-preset="batchim">받침</button>
         </div>
         <div class="stage-help">
           여러 단계를 동시에 켜면 해당 자모가 합쳐져 함께 출제됩니다. 개별 자모 버튼으로 다시 세부 조정할 수도 있습니다.
@@ -586,7 +586,7 @@ function toggleChip(chip){
 
   updateCounts();
   syncPresetButtons();
-  generateWord();
+  refreshWordFromSelection();
 }
 
 function setChipState(type, char, on){
@@ -657,14 +657,14 @@ function toggleStagePreset(key){
 
     updateCounts();
     syncPresetButtons();
-    generateWord();
+    refreshWordFromSelection();
     return;
   }
 
   applyPresetUnion(preset.type);
   updateCounts();
   syncPresetButtons();
-  generateWord();
+  refreshWordFromSelection();
 }
 
 function composeSyllable(initial, vowel, finalChar=null){
@@ -678,6 +678,21 @@ function shouldHaveFinal(){
   if(batchimMode === 'none') return false;
   if(batchimMode === 'always') return true;
   return Math.random() < 0.5;
+}
+
+function refreshWordFromSelection(){
+  const hasInitial = getActiveChars('c').length > 0;
+  const hasVowel = getActiveChars('v').length > 0;
+
+  if(!hasInitial || !hasVowel){
+    wordEl.textContent =
+      !hasInitial && !hasVowel ? '단계를 선택하세요' :
+      !hasInitial ? '자음을 선택하세요' : '모음을 선택하세요';
+    wordEl.classList.remove('pop');
+    return;
+  }
+
+  generateWord();
 }
 
 function generateWord({silent=false} = {}){
@@ -1047,21 +1062,28 @@ document.addEventListener('pointerdown',()=>{
 
 renderJamo();
 
-// 기본값: 1단계 자음 + 1단계 모음
-$('.chip[data-type="c"], .chip[data-type="v"]').forEach(chip=>{
+// 시작 시에는 어떤 학습 단계도 선택하지 않은 상태로 둡니다.
+// 프리셋 버튼을 누르면 해당 묶음이 켜지고, 여러 묶음을 동시에 선택할 수 있습니다.
+$$('.chip[data-type="c"], .chip[data-type="v"], .chip[data-type="f"]').forEach(chip=>{
   chip.classList.add('off');
   chip.setAttribute('aria-pressed','false');
 });
-activePresets.add('c1');
-activePresets.add('v1');
-applyPresetUnion('c');
-applyPresetUnion('v');
+activePresets.clear();
+batchimMode = 'none';
+
+$$('#batchimSegment button').forEach(btn=>{
+  btn.classList.toggle('active', btn.dataset.mode === 'none');
+});
+$('#batchimStatus').textContent = '받침 없음';
+
+const initialFinalGroup = $('#finalGroup');
+initialFinalGroup.style.opacity = '.48';
+initialFinalGroup.querySelectorAll('.chip').forEach(chip=>chip.classList.add('disabled-group'));
+
 updateCounts();
 syncPresetButtons();
-
 updateAutoText();
-setBatchimMode('none');
-generateWord({silent:true});
+wordEl.textContent = '단계를 선택하세요';
 </script>
 </body>
 </html>
