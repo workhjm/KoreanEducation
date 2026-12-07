@@ -204,7 +204,29 @@
     box-shadow:0 8px 22px rgba(68,154,196,.16)
   }
 
-  .jamo-group+.jamo-group{margin-top:17px}
+  .preset-stage-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .stage-btn{
+    min-height:40px;padding:8px 13px;border-radius:13px;
+    border:1px solid rgba(70,155,197,.14);
+    background:rgba(255,255,255,.72);
+    color:#456b82;font-size:12px;font-weight:850;
+    cursor:pointer;transition:.16s;box-shadow:0 4px 12px rgba(74,145,181,.06)
+  }
+  .stage-btn:hover{transform:translateY(-1px);background:#fff5b4}
+  .stage-btn.active{
+    color:#17324d;
+    background:linear-gradient(135deg,#80d7f4 0%,#d9f4fb 48%,#ffe16e 100%);
+    border-color:rgba(66,157,199,.24);
+    box-shadow:0 8px 22px rgba(70,156,197,.14)
+  }
+  .stage-btn.partial{
+    background:linear-gradient(135deg,#d9f3fb,#fff4b1);
+    color:#46697e;
+    border-style:dashed
+  }
+  .stage-help{margin-top:9px;color:#7894a8;font-size:11px;line-height:1.5}
+
+    .jamo-group+.jamo-group{margin-top:17px}
   .jamo-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .jamo-title{font-size:12px;font-weight:850;color:#345d77}
   .jamo-count{font-size:11px;color:#7b97aa}
@@ -352,6 +374,25 @@
 
       <section class="panel">
         <div class="labelrow">
+          <h2>학습 단계 프리셋</h2>
+          <span class="valuepill">복수 선택 가능</span>
+        </div>
+        <div class="preset-stage-wrap" id="stagePresets">
+          <button class="stage-btn" data-preset="v1">모음 1</button>
+          <button class="stage-btn" data-preset="c1">자음 1</button>
+          <button class="stage-btn" data-preset="v2">모음 2</button>
+          <button class="stage-btn" data-preset="c2">자음 2</button>
+          <button class="stage-btn" data-preset="c3">자음 3</button>
+          <button class="stage-btn" data-preset="v3">모음 3</button>
+          <button class="stage-btn" data-preset="batchim">받침</button>
+        </div>
+        <div class="stage-help">
+          여러 단계를 동시에 켜면 해당 자모가 합쳐져 함께 출제됩니다. 개별 자모 버튼으로 다시 세부 조정할 수도 있습니다.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="labelrow">
           <h2>사용 자모</h2>
           <span class="valuepill">클릭 ON/OFF</span>
         </div>
@@ -443,6 +484,16 @@ const INITIALS = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','�
 const VOWELS = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
 const FINALS = ['ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 
+const STAGE_PRESETS = {
+  v1: {type:'v', chars:['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ']},
+  c1: {type:'c', chars:['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ']},
+  v2: {type:'v', chars:['ㅑ','ㅕ','ㅛ','ㅠ']},
+  c2: {type:'c', chars:['ㅋ','ㅌ','ㅍ','ㅊ']},
+  c3: {type:'c', chars:['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ']},
+  v3: {type:'v', chars:['ㅐ','ㅔ','ㅒ','ㅖ','ㅘ','ㅝ','ㅟ','ㅢ','ㅚ','ㅙ','ㅞ']},
+  batchim: {type:'f', chars:[...FINALS]}
+};
+
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -458,6 +509,7 @@ const autoDesc = $('#autoDesc');
 const expandBtn = $('#expandBtn');
 
 let batchimMode = 'none';
+const activePresets = new Set();
 let history = [];
 let autoTimer = null;
 let soundOn = true;
@@ -506,6 +558,7 @@ function updateCounts(){
   $('#countC').textContent = `${getActiveChars('c').length}/${INITIALS.length} 사용`;
   $('#countV').textContent = `${getActiveChars('v').length}/${VOWELS.length} 사용`;
   $('#countF').textContent = `${getActiveChars('f').length}/${FINALS.length} 사용`;
+  syncPresetButtons();
 }
 
 function toggleChip(chip){
@@ -524,6 +577,68 @@ function toggleChip(chip){
 
   chip.classList.toggle('off');
   chip.setAttribute('aria-pressed', chip.classList.contains('off') ? 'false' : 'true');
+  updateCounts();
+  generateWord();
+}
+
+function setChipState(type, char, on){
+  const chip = document.querySelector(`.chip[data-type="${type}"][data-char="${char}"]`);
+  if(!chip) return;
+  chip.classList.toggle('off', !on);
+  chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
+function presetState(key){
+  const preset = STAGE_PRESETS[key];
+  if(!preset) return 'off';
+
+  if(key === 'batchim'){
+    const finalOn = preset.chars.filter(ch => getActiveChars('f').includes(ch)).length;
+    if(batchimMode === 'none' && finalOn === 0) return 'off';
+    if(batchimMode !== 'none' && finalOn === preset.chars.length) return 'on';
+    return 'partial';
+  }
+
+  const active = new Set(getActiveChars(preset.type));
+  const onCount = preset.chars.filter(ch => active.has(ch)).length;
+  if(onCount === 0) return 'off';
+  if(onCount === preset.chars.length) return 'on';
+  return 'partial';
+}
+
+function syncPresetButtons(){
+  $('.stage-btn').forEach(btn=>{
+    const state = presetState(btn.dataset.preset);
+    btn.classList.toggle('active', state === 'on');
+    btn.classList.toggle('partial', state === 'partial');
+    btn.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
+  });
+}
+
+function toggleStagePreset(key){
+  const preset = STAGE_PRESETS[key];
+  if(!preset) return;
+
+  const state = presetState(key);
+  const turnOn = state !== 'on';
+
+  if(key === 'batchim'){
+    preset.chars.forEach(ch => setChipState('f', ch, turnOn));
+    if(turnOn){
+      if(batchimMode === 'none') setBatchimMode('mixed');
+      else{
+        updateCounts();
+        generateWord();
+      }
+    }else{
+      setBatchimMode('none');
+      updateCounts();
+      generateWord();
+    }
+    return;
+  }
+
+  preset.chars.forEach(ch => setChipState(preset.type, ch, turnOn));
   updateCounts();
   generateWord();
 }
@@ -693,6 +808,7 @@ function setBatchimMode(mode){
     chip.classList.toggle('disabled-group',mode === 'none');
   });
 
+  syncPresetButtons();
   generateWord();
 }
 
@@ -808,6 +924,10 @@ $$('#batchimSegment button').forEach(btn=>{
   btn.addEventListener('click',()=>setBatchimMode(btn.dataset.mode));
 });
 
+$('.stage-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>toggleStagePreset(btn.dataset.preset));
+});
+
 $('#allOnBtn').addEventListener('click',()=>{
   $$('.chip').forEach(chip=>{
     chip.classList.remove('off');
@@ -899,6 +1019,7 @@ document.addEventListener('pointerdown',()=>{
 },{once:true});
 
 renderJamo();
+syncPresetButtons();
 updateAutoText();
 setBatchimMode('none');
 generateWord({silent:true});
