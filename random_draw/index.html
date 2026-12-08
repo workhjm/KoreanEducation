@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff2ee">
+<title>두근두근 캡슐 뽑기</title>
+<style>
+:root{--ink:#493957;--muted:#8b7e97;--purple:#8465d9;--pink:#f2699d;--mint:#5fc6ac;--gold:#ffc36e;--stroke:#e7d7ed;--surface:#fffdfc;--motion:1;--lightshadow:0 9px 25px #bba3c33b; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;color:var(--ink)}body{background:radial-gradient(circle at 10% 20%,#ffe3ed 0,transparent 24%),radial-gradient(circle at 87% 5%,#e7dcff 0,transparent 30%),linear-gradient(160deg,#fef6f1 0%,#f4efff 64%,#edf9f7 100%);overflow-x:hidden}button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #6d8dfb;outline-offset:3px}::selection{background:#ffd2e4}
+.bg-decor{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.cloud{position:absolute;background:#fff9;border-radius:90px;filter:drop-shadow(0 6px 8px #bba0d015)}.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}.cloud:before{width:65%;height:130%;left:12%;bottom:13%}.cloud:after{width:45%;height:100%;right:8%;bottom:5%}.cloud-a{top:25%;left:-60px;width:200px;height:47px}.cloud-b{top:15%;right:-85px;width:240px;height:58px}.star-s{position:absolute;color:#f8bc65;font-size:30px;filter:drop-shadow(0 2px 0 #fffb)}.star1{top:16%;left:12%}.star2{top:60%;right:6%;font-size:19px}.star3{top:76%;left:7%;font-size:19px}.dots{position:absolute;width:100%;height:100%;background-image:radial-gradient(#d8bde6 1.6px,transparent 1.7px);background-size:36px 36px;opacity:.19}
+.app{max-width:1440px;margin:auto;min-height:100vh;padding:16px clamp(14px,2.4vw,36px) 22px;display:flex;flex-direction:column;gap:12px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px 10px 15px;border-radius:22px;border:2px solid #f2e5f3;background:#ffffffdc;box-shadow:0 4px 14px #c7b4d01c;z-index:5}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-symbol{width:45px;height:45px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,#ffefc6,#ffb9cb);border:2px solid #fff;border-radius:15px;box-shadow:0 2px 0 #e5a9b5;flex:none}.brand h1{margin:0;font-size:clamp(17px,2.2vw,26px);letter-spacing:-.055em;line-height:1.2}.brand p{font-size:11px;font-weight:750;letter-spacing:.07em;color:#a481ae;margin:2px 0 0}.toolbar{display:flex;align-items:center;gap:7px}.round-icon{border:1.5px solid #eadbec;background:white;color:#715b84;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;transition:transform .15s,background .15s}.round-icon:hover{background:#f8edff;transform:translateY(-1px)}.round-icon svg{height:20px;width:20px}.main-card{border:2px solid #e4d1ec;background:linear-gradient(155deg,#fffdfdf2,#fff8fcf2);box-shadow:0 14px 38px #a48cb32e;border-radius:28px;position:relative;overflow:hidden;flex:1;min-height:580px}.hidden{display:none!important}
+/* shared stage */
+.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(295px,.76fr);gap:18px;padding:18px;min-height:560px;height:100%;align-items:stretch}.stage{min-width:0;border-radius:25px;background:radial-gradient(ellipse at 50% 40%,#fff6fb 0,#ffeafa 40%,#e5dcff 85%);border:2px solid #e8ceef;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden;justify-content:space-between;padding:14px 13px 17px}.stage:before{content:"";position:absolute;width:145%;height:43%;bottom:-16%;border-radius:50%;background:#d9f3cb;box-shadow:0 -20px 0 #e7f6d4;pointer-events:none}.stage .stage-top{z-index:2;display:flex;justify-content:center;align-items:center;gap:10px;min-height:32px}.stage-kicker{background:#ffffffc9;border:1px solid #fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;color:#9f6c9e;box-shadow:0 2px 5px #8d64b818}.machine-wrap{position:relative;z-index:1;display:grid;place-items:center;flex:1;width:min(100%,580px);min-height:265px;max-height:540px;filter:drop-shadow(0 11px 5px #a985b01c)}.machine-svg{height:100%;max-height:495px;width:100%;overflow:visible}.machine-whole{transform-origin:50% 78%}.machine-wrap.mixing .machine-whole{animation:wobble calc(.11s * var(--motion)) infinite alternate ease-in-out}.machine-wrap.mixing .capsule-inner{animation:shake-ball calc(.18s * var(--motion)) infinite alternate ease-in-out}.machine-wrap.mixing .handle{animation:turnhandle calc(.32s * var(--motion)) infinite linear;transform-origin:344px 382px}.capsule-inner{transform-origin:center;transform-box:fill-box;animation:floatball calc(var(--sec) * var(--motion,1)) ease-in-out infinite alternate;animation-delay:var(--delay)}.machine-wrap.no-balls .capsule-inner{opacity:.13}.cat-face{transform-origin:50% 95%}.sparkle-art{animation:twinkle 2.1s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+@keyframes floatball{from{transform:translateY(3px) rotate(-6deg)}to{transform:translateY(-5px) rotate(7deg)}}@keyframes wobble{0%{transform:rotate(-2deg) translateX(-2px)}100%{transform:rotate(2deg) translateX(2px)}}@keyframes shake-ball{0%{transform:translate(-5px,3px) rotate(-15deg)}100%{transform:translate(8px,-8px) rotate(16deg)}}@keyframes turnhandle{to{transform:rotate(360deg)}}@keyframes cat-bob{50%{transform:translateY(-2px) rotate(1.2deg)}}@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.08)}}
+.stage-floor{z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:9px}.main-btn,.secondary-btn,.ghost-btn{border:0;border-radius:999px;font-weight:900;letter-spacing:-.03em;transition:transform .15s,filter .15s;white-space:nowrap}.main-btn{color:white;background:linear-gradient(180deg,#ff8bbb,#ee578f);box-shadow:0 6px 0 #be4679,0 10px 15px #b8598947;padding:15px 37px;font-size:clamp(17px,2vw,24px);border:2px solid #fff}.main-btn:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-2px)}.main-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #be4679}.secondary-btn{padding:10px 16px;background:linear-gradient(180deg,#aa8bf4,#805bcd);color:white;box-shadow:0 4px 0 #6144b4;font-size:14px;border:2px solid white}.ghost-btn{padding:10px 16px;border:1px solid #e4d6eb;color:#78648a;background:#fff;font-size:13px}.ghost-btn:hover:not(:disabled){background:#f6edff}.minor-btn{border:1px solid #e4d6eb;color:#78648a;background:#fff;border-radius:14px;padding:8px 11px;font-weight:800;font-size:12px}.hint{font-size:13px;color:#8a7198;font-weight:750}.stage-buttonrow{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}.stage-bottom{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;width:100%;font-size:12px;color:#806b91;font-weight:850}.bottom-pill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;background:#ffffffda;border:1px solid #eddef0;box-shadow:0 2px 4px #ba9fc120}.stage-body-title{z-index:3;text-align:center}.stage-body-title h2{font-size:clamp(25px,3.8vw,44px);letter-spacing:-.06em;margin:5px 0;color:#6f3f8d;text-shadow:0 3px #fff}.stage-body-title p{margin:0;color:#8a689b;font-size:14px;font-weight:700}
+/* board */
+.board{background:#fff;border:2px solid #e9d9ee;border-radius:24px;box-shadow:inset 0 0 0 5px #fdf9fe;padding:17px;display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 154px);min-height:520px}.board-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.board h2{font-size:19px;margin:0;letter-spacing:-.04em}.badge{font-size:12px;border-radius:999px;color:#83639b;background:#f4eafb;padding:6px 9px;font-weight:800;white-space:nowrap}.board-sub{font-size:12px;color:#9984a3;margin:7px 0 12px}.board-list{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;padding:3px 3px 9px;scrollbar-color:#dcc6ea transparent}.result-item{display:flex;align-items:center;gap:10px;background:#faf5ff;border:1px solid #efddf4;border-radius:13px;padding:8px 9px;min-height:41px;font-weight:800;animation:entry .32s ease-out both}.result-index{display:grid;place-items:center;min-width:28px;height:27px;background:#e6d4fd;border-radius:9px;color:#7450b7;font-size:12px}.result-name{font-size:clamp(14px,1.5vw,18px);letter-spacing:-.04em;word-break:keep-all}.placeholder{color:#ad9bb8;border:1px dashed #e7daed;background:#fdfafe;border-radius:12px;padding:12px 9px;font-size:12px;font-weight:700}.board-footer{padding-top:12px;border-top:1px solid #f0e6f2;display:flex;flex-direction:column;gap:8px}.board-btnrow{display:flex;gap:7px}.board-btnrow .ghost-btn{flex:1;padding:11px 10px}.progress-track{height:9px;background:#f0e9f2;border-radius:99px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(90deg,#ffc66c,#ee80bd,#a280e9);width:0%;border-radius:inherit;transition:width .4s}.progress-line{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#89738e}.team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:auto;align-content:start;padding:3px}.team-box{min-width:0;background:var(--team-bg);border:2px solid var(--team-border);border-radius:15px;padding:10px 7px 8px}.team-label{font-weight:900;font-size:13px;color:var(--team-text);margin-bottom:7px;display:flex;justify-content:space-between;gap:5px;align-items:center}.team-members{display:flex;flex-direction:column;gap:5px}.team-member{background:#ffffffc7;padding:6px 5px;border-radius:8px;font-weight:800;font-size:clamp(11px,1.1vw,14px);word-break:keep-all;animation:entry .3s both}.team-placeholder{font-size:11px;opacity:.55;color:var(--team-text);padding:6px 2px}.team-count{font-size:11px;font-weight:850}
+@keyframes entry{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* setup screen */
+.setup{padding:25px clamp(16px,4vw,48px) 30px;max-width:1060px;margin:auto}.setup-intro{text-align:center;margin-bottom:21px}.setup-intro .eyebrow{font-size:12px;letter-spacing:.11em;color:#af82be;font-weight:900}.setup-intro h2{font-size:clamp(25px,3.3vw,35px);margin:6px 0 7px;letter-spacing:-.06em}.setup-intro p{margin:0;color:var(--muted);font-size:14px}.setup-grid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);gap:20px}.setup-panel{background:#fff;border:1.5px solid #eddfef;border-radius:22px;padding:18px;box-shadow:0 6px 16px #bdadd118}.section-title{font-weight:900;font-size:16px;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between;gap:5px}.mode-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mode-card{background:#f9f5ff;border:2px solid #eee1f4;border-radius:16px;text-align:center;padding:15px 5px 13px;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;transition:.18s}.mode-card .ico{font-size:29px;line-height:1.2}.mode-card strong{font-size:13px;letter-spacing:-.05em;white-space:nowrap}.mode-card small{font-size:10px;color:#9986a6}.mode-card.active{border-color:#9875df;background:#eee5ff;box-shadow:0 4px 0 #dac9fa;transform:translateY(-2px)}.setup-divider{height:1px;background:#f0e5f1;margin:18px 0}.fieldlabel{font-size:13px;font-weight:850;display:block;margin-bottom:9px}.chip-row{display:flex;gap:7px;flex-wrap:wrap}.chip-opt{border:1.5px solid #e7d5ed;border-radius:12px;padding:10px 13px;background:#fff;font-weight:850;color:#87699d}.chip-opt.active{background:#845dd8;color:white;border-color:#845dd8;box-shadow:0 3px 0 #633da9}.fieldhint{font-size:12px;color:#9a84a5;margin:9px 0 0;line-height:1.5}.student-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}.student-header .section-title{margin:0}.student-actions{display:flex;gap:6px}.student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.student-toggle{border:1.5px solid #f0dbe8;border-radius:11px;min-height:41px;background:#fef0f6;color:#70425e;display:flex;align-items:center;gap:7px;padding:7px 9px;text-align:left;font-size:13px;font-weight:850;white-space:nowrap;transition:.15s}.student-toggle .check{width:19px;height:19px;display:grid;place-items:center;border:1.5px solid #e9b0ca;border-radius:50%;background:white;flex:none;font-size:13px}.student-toggle.active .check{background:#f47eb1;border-color:#f47eb1;color:white}.student-toggle:not(.active){color:#b8acb8;background:#f7f4f8;border-color:#e8e2ed}.student-toggle:hover{transform:translateY(-1px)}.student-count{color:#815da7;font-weight:900;font-size:12px;background:#f5efff;border-radius:30px;padding:6px 9px}.setup-end{margin-top:23px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}.warning{font-size:13px;color:#c34c7f;font-weight:800;text-align:center;min-height:20px;margin-top:10px}.small-help{color:#9883a3;font-size:12px;line-height:1.5}
+/* overlays */
+.stage-overlay{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;overflow:hidden}.ejected{position:absolute;left:50%;top:55%;width:112px;height:112px;margin-left:-56px;opacity:0;filter:drop-shadow(0 8px 6px #633a8066)}.ejected.show{animation:ball-exit calc(.72s * var(--motion)) cubic-bezier(.2,.75,.2,1) both}.ejected .ball-top{width:100%;height:50%;border-radius:100px 100px 0 0;border:5px solid #ffffffb5;border-bottom:0;background:linear-gradient(155deg,#ffc8dc,#ef75a0)}.ejected .ball-bottom{width:100%;height:50%;border-radius:0 0 100px 100px;border:5px solid #ffffffb5;border-top:0;background:linear-gradient(155deg,#ff9fc1,#d95590)}.ejected .seam{position:absolute;top:48%;width:100%;height:6px;border-radius:12px;background:white}.ejected.show.open .ball-top{animation:lid calc(.55s * var(--motion)) both;transform-origin:50% 100%}.ejected.show.open .ball-bottom{animation:lowerlid calc(.55s * var(--motion)) both}.ejected.show.open .seam{opacity:0}@keyframes ball-exit{0%{opacity:0;transform:translate(-45px,150px) scale(.2) rotate(-80deg)}50%{opacity:1;transform:translate(0,-70px) scale(1.05) rotate(15deg)}75%{opacity:1;transform:translate(0,0) scale(.93) rotate(-6deg)}100%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}}@keyframes lid{to{transform:translateY(-70px) rotate(-20deg);opacity:.35}}@keyframes lowerlid{to{transform:translateY(60px) rotate(16deg);opacity:.3}}
+.reveal-card{position:absolute;top:36%;left:50%;transform:translate(-50%,25px) scale(.7);background:linear-gradient(135deg,#fff,#fff1f8);border:4px solid white;border-radius:25px;box-shadow:0 9px 0 #e7b7d4,0 15px 45px #80558357;padding:22px 24px;min-width:min(78%,400px);max-width:92%;text-align:center;opacity:0;z-index:6;pointer-events:none}.reveal-card.show{animation:reveal-pop calc(.55s * var(--motion)) cubic-bezier(.15,1.4,.3,1) forwards}.reveal-card .tiny{color:#ac71a4;font-weight:900;font-size:14px}.reveal-card .big-name{font-weight:1000;font-size:clamp(30px,5vw,57px);letter-spacing:-.075em;color:#7442a0;white-space:nowrap;line-height:1.25;margin:9px auto 4px;text-shadow:0 3px #fff}.reveal-card .team-result{font-size:16px;font-weight:900;color:#d35e90}.reveal-card .tiny-stars{font-size:24px}.reveal-card.hide-card{opacity:0;transition:opacity .2s}@keyframes reveal-pop{to{opacity:1;transform:translate(-50%,0) scale(1)}}.confetti-piece{position:absolute;width:10px;height:17px;background:var(--c);left:50%;top:41%;z-index:8;opacity:0;border-radius:2px;animation:confetti calc(1.25s * var(--motion)) ease-out forwards;animation-delay:var(--d)}@keyframes confetti{5%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--rot))}}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,28px);opacity:0;background:#56446b;color:white;font-weight:800;padding:13px 20px;border-radius:15px;box-shadow:0 7px 18px #45275b55;z-index:30;transition:.25s;pointer-events:none;font-size:14px;text-align:center}.toast.show{transform:translate(-50%,0);opacity:1}
+.modal-backdrop{position:fixed;inset:0;background:#2c1b42a6;z-index:25;display:grid;place-items:center;padding:18px}.modal{background:#fffafc;border:3px solid #ecd9f3;border-radius:26px;box-shadow:0 20px 55px #1c153d65;width:min(860px,100%);max-height:min(88vh,820px);display:flex;flex-direction:column;padding:18px}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 12px}.modal-head h2{margin:0;font-size:clamp(19px,3vw,28px);letter-spacing:-.05em}.modal-body{flex:1;overflow:auto;padding:6px 2px}.modal-foot{display:flex;justify-content:center;gap:10px;padding-top:12px}.final-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}.final-list .result-item{font-size:16px}.final-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.final-team-grid .team-box{padding:13px}.final-team-grid .team-member{font-size:16px;padding:10px}.modal-subtitle{color:#9780a0;font-size:12px;margin-bottom:12px;font-weight:750}.empty-result{background:#f8f1fa;border-radius:14px;padding:32px;text-align:center;color:#ab94b8;font-weight:850}
+/* view toggles */
+body[data-view="home"] .board,body[data-view="home"] .play-only,body[data-view="setup"] .workspace,body[data-view="play"] .home-only{display:none!important}body[data-view="home"] .workspace{display:flex;justify-content:center;align-items:stretch;padding:18px}body[data-view="home"] .stage{width:min(100%,850px);min-height:610px}body[data-view="home"] .machine-wrap{max-height:460px;min-height:320px}body[data-view="setup"] .setup{display:block}body:not([data-view="setup"]) .setup{display:none}body[data-view="play"] .workspace{display:grid}
+@media(max-width:850px){.app{gap:8px;padding:8px}.topbar{border-radius:15px;padding:8px}.brand h1{font-size:18px}.brand-symbol{width:37px;height:37px;font-size:21px}.round-icon{height:37px;width:37px}.main-card{border-radius:20px;min-height:0}.workspace{grid-template-columns:1fr;gap:10px;padding:10px}.stage{min-height:480px}.board{max-height:none;min-height:240px}.board-list{max-height:360px}.machine-wrap{height:300px;max-height:340px;flex:none}body[data-view="home"] .stage{min-height:590px}.setup{padding:16px}.setup-grid{grid-template-columns:1fr}.stage-body-title h2{font-size:30px}}
+@media(max-width:520px){.brand h1{font-size:16px}.brand p{font-size:9px}.brand-symbol{width:34px;height:34px;border-radius:11px}.toolbar{gap:4px}.round-icon{width:34px;height:34px;border-radius:10px}.round-icon svg{width:16px;height:16px}.main-card{border:1px solid #e3cdec}.stage{padding:10px 7px;min-height:425px}.machine-wrap{height:267px;min-height:267px}.stage-kicker{font-size:11px}.main-btn{font-size:17px;padding:12px 25px}.hint{font-size:11px}.stage-bottom{justify-content:center;gap:5px}.bottom-pill{font-size:10px;padding:6px 8px}.board{padding:12px;border-radius:16px}.board h2{font-size:16px}.setup-panel{padding:13px}.mode-cards{gap:5px}.mode-card{padding:13px 2px}.mode-card strong{font-size:11px}.mode-card small{font-size:9px}.student-toggle{font-size:12px;min-height:38px;padding:6px}.student-actions .minor-btn{font-size:11px;padding:6px}.student-grid{gap:6px}.setup-end .main-btn{width:100%}.stage-body-title h2{font-size:25px}body[data-view="home"] .stage{min-height:535px}.reveal-card .big-name{font-size:clamp(27px,7.8vw,45px)}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* v1.1: add-new-student UI (original SVG / layout preserved) */
+.student-add-form{display:flex;align-items:stretch;gap:8px;margin:0 0 6px}
+.student-add-input{flex:1;min-width:0;min-height:43px;border:1.5px solid #dbc7e9;background:#fdfbff;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
+.student-add-input::placeholder{color:#a897af;font-weight:550}
+.student-add-input:focus{outline:3px solid #e5d7ff;outline-offset:1px;border-color:#9676dc}
+.student-add-button{flex:none;border:2px solid #fff;border-radius:12px;background:linear-gradient(180deg,#a88af0,#805bd1);color:white;box-shadow:0 3px 0 #6944ad;font-weight:900;padding:0 15px;min-height:43px}
+.student-add-button:hover{filter:brightness(1.05)}
+.student-custom-row{display:flex;align-items:stretch;gap:4px;min-width:0}
+.student-custom-row .student-toggle{flex:1;min-width:0}
+.student-custom-row .student-toggle .student-label{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.student-remove{border:1.5px solid #eed9e7;border-radius:9px;background:#fff7fa;color:#c0688c;font-size:18px;min-width:27px;padding:0 4px;cursor:pointer}
+.student-remove:hover{background:#ffe5ed;color:#a63665}
+.student-add-status{min-height:18px;margin:0 0 11px;font-size:12px;font-weight:750;color:#9d6092}
+.student-add-status.error{color:#c34c7f}
+@media(max-width:520px){.student-add-input{font-size:13px}.student-add-button{padding:0 11px}.student-remove{min-width:25px}}
+
+/* v1-based universal title, roster and group manager */
+.empty-roster{grid-column:1 / -1;border:1.5px dashed #d9c4e8;border-radius:15px;background:#fffafd;color:#806a91;padding:22px 12px;text-align:center;font-size:13px;font-weight:800;line-height:1.7}.save-error{color:#c3366c;font-weight:900}
+.brand h1{overflow-wrap:anywhere}.profile-panel{background:linear-gradient(115deg,#fffdfd,#fbf4ff);border:1.5px solid #e9d6ef;border-radius:20px;padding:14px 17px;margin:0 0 16px;box-shadow:0 5px 14px #cbb0d51a}.profile-title{margin:0 0 10px}.profile-tip{font-size:11px;color:#947da1;font-weight:650}.profile-grid{display:grid;grid-template-columns:minmax(170px,.85fr) minmax(250px,1.3fr);gap:10px}.profile-field{min-width:0}.profile-label{font-size:12px;font-weight:850;display:block;margin-bottom:5px;color:#796184}.profile-input{font:inherit;font-size:13px;font-weight:750;padding:9px 11px;background:white;color:var(--ink);border:1.5px solid #e0c9e8;border-radius:11px;width:100%;height:40px;min-width:0}.profile-input:focus,.rename-input:focus,#bulkNames:focus{outline:3px solid #e3d4ff;border-color:#9277cd}.profile-title-form{display:flex;gap:7px}.profile-title-form .profile-input{flex:1}.profile-apply{border:0;border-radius:10px;padding:0 13px;white-space:nowrap;background:#8866d5;color:white;font-weight:850}.profile-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:11px}.profile-actions .minor-btn{padding:8px 10px}.profile-action-spacer{flex:1}.profile-note{font-size:11px;color:#927c9c;margin:9px 0 0;line-height:1.5}.bulk-editor{background:#faf6ff;border:1px solid #ead8f0;border-radius:12px;padding:9px 11px;margin:0 0 12px}.bulk-editor summary{cursor:pointer;font-size:12px;font-weight:900;color:#7a55aa}.bulk-editor[open] summary{margin-bottom:8px}.bulk-editor label{display:block;margin:0 0 6px}#bulkNames{display:block;width:100%;min-height:115px;resize:vertical;padding:10px;border:1.5px solid #e3d1ec;background:white;border-radius:10px;color:var(--ink);font:inherit;font-size:13px}.bulk-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.bulk-danger{color:#a45171;background:#fff2f6;border-color:#f1cdda}.student-custom-row{display:flex;gap:4px;min-width:0}.student-custom-row .student-toggle{flex:1;min-width:0}.student-custom-row .student-label{min-width:0;overflow:hidden;text-overflow:ellipsis}.student-edit{border:1.5px solid #e6d9ee;border-radius:9px;background:#faf7ff;color:#8159b3;min-width:27px;padding:0 4px;cursor:pointer;font-size:13px}.student-edit:hover{background:#eee2ff}.rename-input{flex:1;min-width:0;border:1.5px solid #af91df;border-radius:9px;padding:6px;font:inherit;font-size:13px;font-weight:850}.rename-btn{border-radius:8px;border:1px solid #dfcbed;background:white;color:#785a9c;font-size:12px;padding:4px 6px;cursor:pointer;white-space:nowrap}
+@media(max-width:850px){.profile-grid{grid-template-columns:1fr}.profile-panel{padding:12px}.profile-action-spacer{display:none}}
+@media(max-width:520px){.profile-actions .minor-btn{font-size:11px;padding:7px}.profile-tip{display:none}.profile-apply{padding:0 9px;font-size:12px}.student-edit,.student-remove{min-width:24px}}
+
+.team-size-custom{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--muted);font-weight:700}.team-size-custom input{width:76px;padding:7px 9px;border:1px solid var(--stroke);border-radius:9px;font:inherit;color:var(--ink);background:white}.vacancy-panel{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:7px;border:1px dashed var(--team-border);border-radius:10px;background:#ffffffb0}.vacancy-label{font-weight:850;color:var(--team-text);font-size:12px}.vacancy-form{display:flex;gap:4px;min-width:0}.vacancy-form input{min-width:0;width:100%;flex:1;border:1px solid var(--team-border);border-radius:7px;padding:6px;font:inherit;font-size:12px;color:var(--ink);background:white}.vacancy-button,.supplement-undo{border:1px solid var(--team-border);border-radius:8px;background:white;color:var(--team-text);font-weight:850;font-size:12px;padding:6px;white-space:nowrap}.vacancy-button:hover:not(:disabled){filter:brightness(.97)}.random-fill{width:100%}.supplemented{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.supplemented small{font-size:10px;font-weight:700;color:var(--team-text);white-space:nowrap}.supplement-undo{padding:1px 6px;margin-left:auto}.team-box .team-member span{overflow-wrap:anywhere;min-width:0}.vacancy-panel small{font-size:10px;color:var(--muted)}#teamCountPanel,#teamSizePanel{margin-top:10px}
+</style>
+</head>
+<body data-view="home">
+<div class="bg-decor" aria-hidden="true"><div class="dots"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><span class="star-s star1">✦</span><span class="star-s star2">✧</span><span class="star-s star3">✦</span></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-symbol" aria-hidden="true">🎰</div><div><h1 id="appTitle">두근두근 캡슐 뽑기</h1><p>LUCKY CAPSULE · ANYWHERE</p></div></div>
+    <div class="toolbar">
+      <button type="button" class="round-icon" id="soundToggle" aria-label="효과음 끄기" title="효과음 켜기/끄기"></button>
+      <button type="button" class="round-icon" id="settingsButton" aria-label="참여자 및 모드 설정" title="설정"></button>
+      <button type="button" class="round-icon" id="fullscreenButton" aria-label="전체화면" title="전체화면"></button>
+    </div>
+  </header>
+  <main class="main-card">
+    <section class="workspace" aria-label="캡슐 뽑기 화면">
+      <div class="stage" id="stage">
+        <div class="stage-top home-only"><span class="stage-kicker">✨ 오늘은 누가 뽑힐까요? ✨</span></div>
+        <div class="stage-top play-only"><span class="stage-kicker" id="modeKicker">🎁 한 명 뽑기</span></div>
+        <div class="stage-body-title home-only"><h2>두근두근 캡슐 타임!</h2><p>알록달록 캡슐 속 주인공을 만나 봐요.</p></div>
+        <div class="machine-wrap" id="machineWrap" aria-hidden="true">
+          <svg viewBox="0 0 520 510" class="machine-svg" role="img" aria-label="귀여운 고양이와 알록달록 캡슐이 있는 캡슐 뽑기 기계">
+            <defs>
+              <linearGradient id="basePink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb7c8"/><stop offset=".53" stop-color="#fa76a0"/><stop offset="1" stop-color="#db4e86"/></linearGradient>
+              <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".83"/><stop offset=".49" stop-color="#eaf7ff" stop-opacity=".28"/><stop offset="1" stop-color="#b0cff5" stop-opacity=".53"/></linearGradient>
+              <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe795"/><stop offset="1" stop-color="#f3ae46"/></linearGradient>
+              <linearGradient id="machineLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffccd5"/><stop offset="1" stop-color="#e85890"/></linearGradient>
+              <radialGradient id="catFur" cx="32%" cy="24%" r="85%"><stop stop-color="#fff2d5"/><stop offset=".7" stop-color="#ffdfa9"/><stop offset="1" stop-color="#efb974"/></radialGradient>
+              <linearGradient id="catEar" x2=".18" y2="1"><stop stop-color="#ffe3af"/><stop offset="1" stop-color="#f0ad68"/></linearGradient>
+              <radialGradient id="rabbitFur" cx="36%" cy="24%" r="84%"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fffafc"/><stop offset="1" stop-color="#ead8f1"/></radialGradient>
+              <linearGradient id="earBlush" x2=".15" y2="1"><stop stop-color="#ffdbe6"/><stop offset="1" stop-color="#efa4c2"/></linearGradient>
+              <radialGradient id="penguinFur" cx="30%" cy="18%" r="90%"><stop stop-color="#a6b8e6"/><stop offset=".52" stop-color="#8198cb"/><stop offset="1" stop-color="#5d70a5"/></radialGradient>
+              <radialGradient id="penguinBelly" cx="36%" cy="20%" r="90%"><stop stop-color="#fff"/><stop offset="1" stop-color="#f5eada"/></radialGradient>
+              <radialGradient id="mascotBlush"><stop stop-color="#f59fba" stop-opacity=".9"/><stop offset="1" stop-color="#f59fba" stop-opacity="0"/></radialGradient>
+              <clipPath id="tankClip"><path d="M109 260 V212 A151 146 0 0 1 411 212 V260 Q408 322 348 331 H172 Q112 324 109 260Z"/></clipPath>
+              <g id="ball-pink"><circle r="31" fill="#f49dc1" stroke="white" stroke-width="4"/><path d="M-29 0 H29" stroke="white" stroke-width="4"/><path d="M-14 -19 Q-4 -26 3 -23" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".65"/></g>
+              <g id="ball-blue"><circle r="31" fill="#85c5f9" stroke="white" stroke-width="4"/><path d="M-29 0 H29" stroke="white" stroke-width="4"/><path d="M-14 -19 Q-4 -26 3 -23" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".65"/></g>
+              <g id="ball-yellow"><circle r="31" fill="#ffd46d" stroke="white" stroke-width="4"/><path d="M-29 0 H29" stroke="white" stroke-width="4"/><path d="M-14 -19 Q-4 -26 3 -23" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".65"/></g>
+              <g id="ball-purple"><circle r="31" fill="#b4a1f5" stroke="white" stroke-width="4"/><path d="M-29 0 H29" stroke="white" stroke-width="4"/><path d="M-14 -19 Q-4 -26 3 -23" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".65"/></g>
+              <g id="ball-green"><circle r="31" fill="#a6d98d" stroke="white" stroke-width="4"/><path d="M-29 0 H29" stroke="white" stroke-width="4"/><path d="M-14 -19 Q-4 -26 3 -23" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".65"/></g>
+            </defs>
+            <ellipse cx="260" cy="481" rx="195" ry="17" fill="#a288b1" opacity=".18"/>
+            <g class="sparkle-art" fill="#f6be55"><path d="M74 165 l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><path d="M452 150 l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/></g>
+            <g class="machine-whole">
+              <!-- machine base -->
+              <path d="M135 316 L385 316 L419 459 Q418 472 402 473 H119 Q102 472 103 459Z" fill="url(#basePink)" stroke="#b94777" stroke-width="8"/>
+              <path d="M140 342 Q261 352 378 342 L397 449 Q261 455 125 450Z" fill="#ff9fbb" opacity=".38"/>
+              <rect x="95" y="300" width="330" height="38" rx="17" fill="url(#machineLip)" stroke="#c45886" stroke-width="6"/>
+              <!-- glass tank -->
+              <path d="M109 260 V212 A151 146 0 0 1 411 212 V260 Q408 322 348 331 H172 Q112 324 109 260Z" fill="#d3f0ff" fill-opacity=".55" stroke="#8c7ab3" stroke-width="8"/>
+              <g clip-path="url(#tankClip)" id="insideCapsules">
+                <rect x="109" y="130" width="305" height="210" fill="#e3effb" fill-opacity=".26"/>
+                <g class="capsule-inner" style="--sec:2.5s;--delay:-.7s"><use href="#ball-blue" x="148" y="279"/></g>
+                <g class="capsule-inner" style="--sec:2.8s;--delay:-.2s"><use href="#ball-pink" x="205" y="297"/></g>
+                <g class="capsule-inner" style="--sec:2.2s;--delay:-1s"><use href="#ball-yellow" x="265" y="297"/></g>
+                <g class="capsule-inner" style="--sec:2.9s;--delay:-1.3s"><use href="#ball-green" x="326" y="293"/></g>
+                <g class="capsule-inner" style="--sec:2.6s;--delay:-.5s"><use href="#ball-purple" x="375" y="281"/></g>
+                <g class="capsule-inner" style="--sec:2.3s;--delay:-1.5s"><use href="#ball-pink" x="150" y="223"/></g>
+                <g class="capsule-inner" style="--sec:2.5s;--delay:-.3s"><use href="#ball-yellow" x="208" y="246"/></g>
+                <g class="capsule-inner" style="--sec:3s;--delay:-.6s"><use href="#ball-blue" x="264" y="237"/></g>
+                <g class="capsule-inner" style="--sec:2.6s;--delay:-1s"><use href="#ball-purple" x="322" y="238"/></g>
+                <g class="capsule-inner" style="--sec:2.8s;--delay:-1.6s"><use href="#ball-yellow" x="377" y="219"/></g>
+                <g class="capsule-inner" style="--sec:2.7s;--delay:-.8s"><use href="#ball-green" x="177" y="181"/></g>
+                <g class="capsule-inner" style="--sec:2.6s;--delay:-1.2s"><use href="#ball-purple" x="229" y="190"/></g>
+                <g class="capsule-inner" style="--sec:2.8s;--delay:-1.4s"><use href="#ball-pink" x="290" y="185"/></g>
+                <g class="capsule-inner" style="--sec:2.4s;--delay:-.6s"><use href="#ball-blue" x="344" y="179"/></g>
+              </g>
+              <path d="M109 260 V212 A151 146 0 0 1 411 212 V260 Q408 322 348 331 H172 Q112 324 109 260Z" fill="url(#glass)" stroke="#ffffff" stroke-width="5" stroke-opacity=".8"/>
+              <path d="M153 165 Q169 117 210 105" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" opacity=".64"/>
+              <path d="M138 198 Q135 216 141 240" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" opacity=".44"/>
+              <path d="M117 302 Q260 315 403 302" fill="none" stroke="#ffffff" stroke-width="6" opacity=".5"/>
+              <!-- refined original cat: same anchor and outline -->
+              <g class="cat-face" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M206 114 L200 58 Q211 44 238 64 Q259 56 281 64 Q312 44 319 58 L314 114Z" fill="url(#catEar)" stroke="#93627a" stroke-width="4.8"/>
+                <path d="M208 72 Q205 58 211 57 Q220 56 234 75Z M285 75 Q300 56 309 57 Q315 58 312 72Z" fill="url(#earBlush)" stroke="#d99aa0" stroke-width="1.2"/>
+                <ellipse cx="260" cy="103" rx="57" ry="37" fill="url(#catFur)" stroke="#93627a" stroke-width="4.5"/>
+                <path d="M248 68 Q259 65 271 69 L267 80 Q264 86 260 78 Q257 86 253 80Z" fill="#efb16e" opacity=".7"/>
+                <path d="M217 91 Q224 79 237 75" fill="none" stroke="#fff8eb" stroke-width="4" opacity=".8"/>
+                <path d="M236 102 Q244 110 251 102 M269 102 Q276 110 285 102" fill="none" stroke="#69435a" stroke-width="3.4"/>
+                <ellipse cx="225" cy="117" rx="14" ry="8" fill="url(#mascotBlush)"/><ellipse cx="294" cy="117" rx="14" ry="8" fill="url(#mascotBlush)"/>
+                <path d="M255 111 Q261 108 267 111 Q266 116 261 117 Q256 115 255 111Z" fill="#b47484"/>
+                <path d="M261 117 V121 M261 121 Q253 130 246 122 M261 121 Q269 130 276 122" fill="none" stroke="#795064" stroke-width="2.5"/>
+                <path d="M218 110 l-9 -2 M217 114 l-10 1 M303 110 l9 -2 M304 114 l10 1" stroke="#b98b80" stroke-width="1.5" opacity=".75"/>
+                <ellipse cx="216" cy="139" rx="20" ry="12" fill="url(#catFur)" stroke="#93627a" stroke-width="4"/><ellipse cx="302" cy="139" rx="20" ry="12" fill="url(#catFur)" stroke="#93627a" stroke-width="4"/>
+                <path d="M210 140 v4 M218 140 v5 M296 140 v4 M304 140 v5" stroke="#c49480" stroke-width="1.5"/>
+              </g>
+              <!-- machine upper rim -->
+              <path d="M110 163 Q116 142 161 143 H359 Q404 143 410 163" fill="none" stroke="#ef7e9f" stroke-width="17" stroke-linecap="round"/>
+              <path d="M118 155 Q260 140 402 155" fill="none" stroke="white" stroke-width="5" opacity=".55" stroke-linecap="round"/>
+              <path d="M260 132 l8 13 14 2-10 10 3 14-15-7-14 7 3-14-11-10 15-2z" fill="url(#yellow)" stroke="#e4a34b" stroke-width="3"/>
+              <!-- plaque -->
+              <rect x="160" y="354" width="200" height="43" rx="17" fill="#ffe7ae" stroke="#da9b58" stroke-width="5"/>
+              <text x="260" y="380" text-anchor="middle" fill="#9f6680" font-size="24" font-weight="1000" letter-spacing="1">LUCKY DRAW</text>
+              <!-- turning knob -->
+              <circle cx="344" cy="425" r="28" fill="#ffd79b" stroke="#c47a57" stroke-width="5"/>
+              <g class="handle"><circle cx="344" cy="425" r="19" fill="#fff1ca"/><path d="M344 412 V438 M331 425 H357" stroke="#e79372" stroke-width="7" stroke-linecap="round"/></g>
+              <!-- dispensing hatch -->
+              <rect x="178" y="402" width="110" height="65" rx="23" fill="#ffe59b" stroke="#b96c66" stroke-width="6"/>
+              <rect x="193" y="416" width="80" height="49" rx="15" fill="#7e507c"/>
+              <rect x="202" y="422" width="60" height="29" rx="11" fill="#4c3462"/>
+              <path d="M202 459 H262" stroke="#efacbe" stroke-width="11" stroke-linecap="round"/>
+              <path d="M129 451 H392" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+            </g>
+            <!-- original corner positions, static and crisp vector artwork -->
+            <g transform="translate(32 385)" stroke-linejoin="round" stroke-linecap="round">
+              <ellipse cx="49" cy="89" rx="40" ry="9" fill="#a287ae" opacity=".16"/>
+              <path d="M23 42 Q12 9 25 3 Q42 -1 47 34 Q51 2 66 2 Q78 9 67 42" fill="url(#rabbitFur)" stroke="#a17eab" stroke-width="3.6"/>
+              <path d="M27 32 Q17 11 26 9 Q34 5 39 32Z M55 31 Q58 8 65 9 Q71 11 63 33Z" fill="url(#earBlush)"/>
+              <ellipse cx="46" cy="59" rx="38" ry="35" fill="url(#rabbitFur)" stroke="#a17eab" stroke-width="3.6"/>
+              <path d="M16 48 Q21 35 33 32" fill="none" stroke="#fff" stroke-width="3.3" opacity=".9"/>
+              <ellipse cx="33" cy="55" rx="3.6" ry="4.4" fill="#694966"/><ellipse cx="57" cy="55" rx="3.6" ry="4.4" fill="#694966"/>
+              <circle cx="32" cy="53.5" r="1.1" fill="#fff"/><circle cx="56" cy="53.5" r="1.1" fill="#fff"/>
+              <ellipse cx="24" cy="63" rx="10" ry="6" fill="url(#mascotBlush)"/><ellipse cx="65" cy="63" rx="10" ry="6" fill="url(#mascotBlush)"/>
+              <path d="M43 62 Q46 60 49 62 Q48 65 46 65 Q44 65 43 62Z" fill="#d996ae"/>
+              <path d="M46 65 Q43 70 40 66 M46 65 Q49 70 52 66" stroke="#694966" stroke-width="1.8" fill="none"/>
+              <path d="M30 85 Q46 90 62 85" stroke="#ddc6e5" stroke-width="1.6" fill="none" opacity=".8"/>
+            </g>
+            <g transform="translate(409 401)" stroke-linejoin="round" stroke-linecap="round">
+              <ellipse cx="43" cy="67" rx="36" ry="9" fill="#a287ae" opacity=".16"/>
+              <ellipse cx="43" cy="35" rx="35" ry="37" fill="url(#penguinFur)" stroke="#596897" stroke-width="3.4"/>
+              <ellipse cx="43" cy="44" rx="23" ry="27" fill="url(#penguinBelly)"/>
+              <path d="M19 26 Q25 8 40 5" stroke="#dce6ff" stroke-width="3.2" opacity=".7" fill="none"/>
+              <path d="M13 44 Q9 55 17 61 M73 44 Q77 55 69 61" fill="none" stroke="#5d70a5" stroke-width="2" opacity=".7"/>
+              <ellipse cx="35" cy="32" rx="3.7" ry="4.3" fill="#344367"/><ellipse cx="53" cy="32" rx="3.7" ry="4.3" fill="#344367"/>
+              <circle cx="34" cy="30.6" r="1.05" fill="#fff"/><circle cx="52" cy="30.6" r="1.05" fill="#fff"/>
+              <path d="M43 39 Q49 39 51 42 L43 47 35 42 Q37 39 43 39Z" fill="url(#yellow)" stroke="#d99a52" stroke-width="1.2"/>
+              <path d="M38 41 Q43 43 48 41" fill="none" stroke="#fff2c1" stroke-width="1.1"/>
+              <ellipse cx="32" cy="45" rx="9" ry="5" fill="url(#mascotBlush)"/><ellipse cx="55" cy="45" rx="9" ry="5" fill="url(#mascotBlush)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="stage-overlay" aria-live="polite" aria-atomic="true" id="stageOverlay">
+          <div class="ejected" id="ejected" aria-hidden="true"><div class="ball-top"></div><div class="seam"></div><div class="ball-bottom"></div></div>
+          <div class="reveal-card" id="revealCard"><div class="tiny-stars" aria-hidden="true">✨ 🎉 ✨</div><div class="tiny" id="revealIntro">이번 주인공은?</div><div class="big-name" id="revealName"></div><div class="team-result" id="revealTeam"></div></div>
+          <div id="confetti"></div>
+        </div>
+        <div class="stage-floor home-only">
+          <button type="button" class="main-btn" id="welcomeStart">🎲 시작하기!</button>
+          <div class="hint" id="welcomeHint">설정에서 이름을 추가해 주세요!</div>
+        </div>
+        <div class="stage-floor play-only">
+          <div class="stage-buttonrow"><button type="button" class="main-btn" id="drawButton">🎲 뽑기 시작!</button><button type="button" class="secondary-btn hidden" id="instantButton">⚡ 전체 공개</button></div>
+          <div class="stage-bottom"><span class="bottom-pill" id="remainingPill">🎁 남은 사람 0명</span><span class="bottom-pill" id="speedControl"><span>⚡ 속도</span><select id="speedSelect" aria-label="애니메이션 속도"><option value="fast">빠르게</option><option value="normal" selected>보통</option><option value="slow">천천히</option></select></span><button type="button" class="minor-btn" id="resetButton">↻ 다시 뽑기</button></div>
+        </div>
+      </div>
+      <aside class="board" aria-label="추첨 결과판">
+        <div class="board-top"><h2 id="boardTitle">📋 뽑기 결과</h2><span class="badge" id="boardBadge">0 / 0</span></div>
+        <p class="board-sub" id="boardSubtitle">뽑을 때마다 여기에 이름이 추가돼요.</p>
+        <div class="board-list" id="boardList"></div>
+        <div class="team-grid hidden" id="teamGrid"></div>
+        <div class="board-footer">
+          <div class="progress-line"><span>진행률</span><span id="progressLabel">0%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="board-btnrow"><button class="ghost-btn" type="button" id="viewResults">🔎 전체 결과</button><button class="ghost-btn" type="button" id="copyResults">📋 결과 복사</button></div>
+        </div>
+      </aside>
+    </section>
+    <section class="setup" aria-label="추첨 설정 화면">
+      <div class="setup-intro"><div class="eyebrow">LET'S GET LUCKY! 🎀</div><h2>어떻게 뽑아 볼까요?</h2><p>뽑기 방법을 선택하고 참여할 사람의 이름을 확인해 주세요.</p></div>
+      <div class="profile-panel">
+        <div class="section-title profile-title">🎨 제목과 명단 관리 <span class="profile-tip">바꾸면 자동 저장 · 다른 모임에서도 재사용</span></div>
+        <div class="profile-grid">
+          <div class="profile-field">
+            <label for="groupSelect" class="profile-label">저장된 명단 선택</label>
+            <select id="groupSelect" class="profile-input" aria-label="저장된 명단 선택"></select>
+          </div>
+          <form class="profile-field" id="titleForm" autocomplete="off">
+            <label for="titleInput" class="profile-label">화면에 표시할 제목</label>
+            <div class="profile-title-form"><input id="titleInput" class="profile-input" maxlength="60" placeholder="예: 2학년 3반 랜덤뽑기" required><button class="profile-apply" type="submit">제목 적용</button></div>
+          </form>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="minor-btn" id="newGroup">＋ 새 명단</button>
+          <button type="button" class="minor-btn" id="duplicateGroup">⧉ 현재 명단 복제</button>
+          <button type="button" class="minor-btn" id="deleteGroup">명단 삭제</button>
+          <span class="profile-action-spacer"></span>
+          <button type="button" class="minor-btn" id="exportGroups">⬇ 명단 포함 HTML 저장</button>
+          <button type="button" class="minor-btn" id="importGroups">⬆ HTML 명단 가져오기</button>
+          <button type="button" class="minor-btn" id="linkHtml">💾 HTML 파일 연결 · 자동 기록</button><button type="button" class="minor-btn hidden" id="unlinkHtml">연결 해제</button>
+          <input type="file" accept=".html,.htm,text/html" id="importFile" class="hidden" aria-label="저장된 랜덤뽑기 HTML 파일 선택">
+        </div>
+        <p class="profile-note">이 브라우저에는 자동 저장됩니다. <strong>명단 포함 HTML 저장</strong>으로 다른 기기에서 그대로 열 수 있습니다. 지원 브라우저에서는 HTML 파일을 연결하여 변경 사항을 자동 기록할 수 있습니다. GitHub 배포 파일은 직접 교체해야 하며, 공개 사이트에는 실명 명단을 올리지 마세요. <span id="saveNotice" role="status">저장 상태 확인 중…</span></p><p class="profile-note" id="fileNotice" role="status">HTML 파일 연결 없음</p>
+      </div>
+      <div class="setup-grid">
+        <div class="setup-panel">
+          <div class="section-title">🎁 1. 뽑기 방법</div>
+          <div class="mode-cards" role="group" aria-label="뽑기 모드">
+            <button class="mode-card active" data-mode="single" type="button" aria-pressed="true"><span class="ico">🎁</span><strong>한 명 뽑기</strong><small>한 명씩 선택</small></button>
+            <button class="mode-card" data-mode="order" type="button" aria-pressed="false"><span class="ico">🔢</span><strong>순서 정하기</strong><small>발표 순서</small></button>
+            <button class="mode-card" data-mode="teams" type="button" aria-pressed="false"><span class="ico">👥</span><strong>팀 짜기</strong><small>균등하게 배정</small></button>
+          </div>
+          <div id="teamsSettings" class="hidden"><div class="setup-divider"></div><label class="fieldlabel">팀을 어떻게 만들까요?</label><div class="chip-row" role="group" aria-label="팀 구성 기준"><button type="button" class="chip-opt active" data-team-basis="count">팀 개수 기준</button><button type="button" class="chip-opt" data-team-basis="size">팀당 인원 기준</button></div><div id="teamCountPanel"><label class="fieldlabel">몇 팀으로 나눌까요?</label><div class="chip-row" role="group" aria-label="팀 개수"><button class="chip-opt" type="button" data-count="2">2팀</button><button class="chip-opt active" type="button" data-count="3">3팀</button><button class="chip-opt" type="button" data-count="4">4팀</button><button class="chip-opt" type="button" data-count="5">5팀</button></div></div><div id="teamSizePanel" class="hidden"><label class="fieldlabel" for="teamSizeInput">몇 명으로 구성된 팀을 만들까요?</label><div class="chip-row" role="group" aria-label="팀당 인원 빠른 선택"><button type="button" class="chip-opt" data-size="2">2명</button><button type="button" class="chip-opt active" data-size="3">3명</button><button type="button" class="chip-opt" data-size="4">4명</button><button type="button" class="chip-opt" data-size="5">5명</button><button type="button" class="chip-opt" data-size="6">6명</button></div><div class="team-size-custom"><label for="teamSizeInput">직접 지정</label><input id="teamSizeInput" type="number" min="2" max="200" step="1" value="3" inputmode="numeric"> 명</div><p class="fieldhint">남는 자리는 추첨 완료 후 직접 입력하거나 다른 팀의 참여자를 랜덤으로 추가할 수 있어요.</p></div><p class="fieldhint" id="teamPreview">0명 → 참여자를 입력해 주세요</p><label class="fieldlabel">팀 이름을 어떻게 표시할까요?</label><div class="chip-row" role="group" aria-label="팀 이름 표시 방식"><button type="button" class="chip-opt active" data-team-label="color" aria-pressed="true">🎨 색깔 팀</button><button type="button" class="chip-opt" data-team-label="number" aria-pressed="false">🔢 번호 팀</button></div><p class="fieldhint" id="teamLabelHint">분홍팀, 민트팀, 노랑팀…</p><div class="setup-divider"></div><label class="fieldlabel">결과 공개 방법</label><div class="chip-row" role="group" aria-label="팀 배정 방식"><button type="button" class="chip-opt active" data-reveal="auto">✨ 자동 배정</button><button type="button" class="chip-opt" data-reveal="step">☝️ 한 명씩</button></div><p class="fieldhint">자동 배정에서는 캡슐이 차례로 열리며 팀이 정해집니다.</p></div>
+          <div class="setup-divider"></div><p class="small-help">💡 최초 추첨은 중복 없이 진행합니다. 팀당 인원 기준에서는 빈자리 보충 시 다른 팀과 겹칠 수 있어요.</p>
+        </div>
+        <div class="setup-panel">
+          <div class="student-header"><div class="section-title">🧑‍🤝‍🧑 2. 참여자 <span class="student-count" id="selectedCount">0 / 0명</span></div><div class="student-actions"><button class="minor-btn" id="selectAll" type="button">전체 선택</button><button class="minor-btn" id="selectNone" type="button">전체 해제</button></div></div>
+          <form class="student-add-form" id="addStudentForm" autocomplete="off">
+            <input class="student-add-input" id="studentNameInput" name="studentName" maxlength="30" placeholder="추가할 이름 입력" aria-label="추가할 이름" />
+            <button type="submit" class="student-add-button" id="addStudentButton">＋ 이름 추가</button>
+          </form>
+          <p class="student-add-status" id="studentAddStatus" aria-live="polite">등록된 이름이 없습니다. 이름을 추가하면 자동 저장됩니다.</p>
+          <details class="bulk-editor" id="bulkDetails">
+            <summary>📝 여러 명 한 번에 입력하거나 명단 전체 편집하기</summary>
+            <label for="bulkNames" class="fieldhint">한 줄에 한 명씩 입력하세요. 엑셀에서 이름 열을 복사해 붙여넣을 수도 있습니다.</label>
+            <textarea id="bulkNames" rows="6" spellcheck="false" placeholder="김하늘&#10;이바다&#10;박소라"></textarea>
+            <div class="bulk-buttons"><button type="button" class="minor-btn" id="bulkAppend">＋ 입력한 이름 추가</button><button type="button" class="minor-btn bulk-danger" id="bulkReplace">⇄ 이 내용으로 전체 교체</button><button type="button" class="minor-btn" id="copyNames">📋 현재 명단 복사</button></div>
+            <p class="fieldhint">전체 교체를 선택하면 현재 명단이 바뀌며 새 명단은 모두 추첨에 포함됩니다. 기존에 진행한 결과에는 영향을 주지 않습니다.</p>
+          </details>
+          <div class="student-grid" id="studentGrid" role="group" aria-label="참여자별 추첨 포함 여부"></div>
+          <p class="fieldhint">이름을 누르면 추첨 포함·미포함을 바꿀 수 있습니다. 연필 아이콘으로 이름을 수정하고 × 버튼으로 삭제할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="setup-end"><button type="button" class="ghost-btn" id="goHome">← 처음 화면</button><button type="button" class="main-btn" id="beginDraw">🎰 설정 완료 · 뽑기 시작!</button></div><p id="setupWarning" class="warning" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+<div class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true" aria-label="전체 추첨 결과"><div class="modal"><div class="modal-head"><h2 id="modalTitle">🎉 추첨 결과</h2><button type="button" class="round-icon" id="closeModal" aria-label="닫기">✕</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot"><button type="button" class="ghost-btn" id="modalCopy">📋 결과 복사</button><button type="button" class="secondary-btn" id="modalClose">돌아가기</button></div></div></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script type="application/json" id="capsuleEmbeddedState">null</script>
+<script>
+'use strict';
+// Capture the static document before rendering any names or results.
+const cleanTemplate=document.documentElement.cloneNode(true);
+const embeddedState=(()=>{try{return JSON.parse(document.getElementById('capsuleEmbeddedState').textContent)}catch(e){return null}})();
+let linkedFile=null, fileWriting=false, fileDirty=false;
+// This standalone template starts blank even when the older class version was used.
+const DEFAULT_TITLE='두근두근 캡슐 뽑기';
+const STORAGE_KEY='lucky_capsule_html_v3_'+(embeddedState?.snapshotId||'blank');
+const MAX_PEOPLE=200;
+const cleanName=value=>String(value??'').normalize('NFC').trim().replace(/\s+/g,' ').slice(0,30);
+const cleanTitle=value=>String(value??'').normalize('NFC').trim().replace(/\s+/g,' ').slice(0,60);
+const normKey=value=>cleanName(value).toLocaleLowerCase('ko');
+function uniqueNames(items){const names=[],seen=new Set();if(!Array.isArray(items))return names;for(const raw of items){if(typeof raw!=='string')continue;const name=cleanName(raw),key=normKey(name);if(!name||seen.has(key))continue;seen.add(key);names.push(name);if(names.length>=MAX_PEOPLE)break}return names}
+const TEAM_STYLES=[{name:'분홍팀',bg:'#ffe5ee',border:'#f7b5d0',text:'#a84376'},{name:'민트팀',bg:'#dff8ef',border:'#a1e7d0',text:'#2d8272'},{name:'노랑팀',bg:'#fff1cd',border:'#f4d786',text:'#9c752d'},{name:'보라팀',bg:'#eee4ff',border:'#cbb8ef',text:'#7350b4'},{name:'하늘팀',bg:'#e1f1ff',border:'#acd2f5',text:'#487da9'}];
+const $=sel=>document.querySelector(sel);
+const $$=sel=>[...document.querySelectorAll(sel)];
+const freshSettings={selected:[],mode:'single',teamCount:3,teamBasis:'count',teamSize:3,teamLabel:'color',teamReveal:'auto',sound:true,speed:'normal'};
+function readJSON(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function createId(){return 'g'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
+function validProfile(p){if(!p||typeof p!=='object')return null;const names=uniqueNames(p.names);const chosen=Array.isArray(p.selected)?p.selected.filter(n=>typeof n==='string'):names;return{id:typeof p.id==='string'&&p.id?p.id:createId(),title:cleanTitle(p.title)||'나의 랜덤뽑기',names,selected:names.filter(n=>chosen.includes(n))}}
+let profiles=[],activeProfileId='',settings={...freshSettings},NAMES=[];
+const persisted=readJSON(STORAGE_KEY)||embeddedState||readJSON('lucky_capsule_empty_roster_v2');
+if(persisted&&Array.isArray(persisted.profiles)&&persisted.profiles.length){
+ profiles=persisted.profiles.map(validProfile).filter(Boolean).slice(0,30);
+ if(persisted.prefs&&typeof persisted.prefs==='object')settings={...settings,...persisted.prefs};
+ activeProfileId=persisted.activeProfileId;
+}
+if(!profiles.length){
+ // No preloaded students. A first-time visitor starts with an empty saved roster.
+ profiles=[{id:'blank',title:DEFAULT_TITLE,names:[],selected:[]}];
+ activeProfileId=profiles[0].id;
+}
+if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
+if(!['single','order','teams'].includes(settings.mode))settings.mode='single';
+settings.teamCount=[2,3,4,5].includes(Number(settings.teamCount))?Number(settings.teamCount):3;
+if(!['count','size'].includes(settings.teamBasis))settings.teamBasis='count';
+settings.teamSize=Number.isInteger(Number(settings.teamSize))&&Number(settings.teamSize)>=2&&Number(settings.teamSize)<=MAX_PEOPLE?Number(settings.teamSize):3;
+if(!['color','number'].includes(settings.teamLabel))settings.teamLabel='color';
+if(!['auto','step'].includes(settings.teamReveal))settings.teamReveal='auto';
+if(!['fast','normal','slow'].includes(settings.speed))settings.speed='normal';
+settings.sound=settings.sound!==false;
+function currentProfile(){return profiles.find(p=>p.id===activeProfileId)||profiles[0]}
+function loadProfile(){const p=currentProfile();NAMES=[...p.names];settings.selected=[...p.selected]}
+loadProfile();
+let view='home';let busy=false;let runToken=0;let session=null;let audioCtx=null;let toastTimeout=null;
+function save(){
+ const p=currentProfile();
+ if(p){p.names=[...NAMES];p.selected=NAMES.filter(n=>settings.selected.includes(n))}
+ const {selected,customNames,...prefs}=settings;
+ let ok=false;
+ try {localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,profiles,activeProfileId,prefs}));ok=true}catch(e){}
+ const indicator=document.getElementById('saveNotice');
+ if(indicator){indicator.textContent=ok?'✓ 자동 저장됨':'⚠ 브라우저 저장 불가 · HTML로 저장하세요.';indicator.classList.toggle('save-error',!ok)}
+ if(linkedFile){fileDirty=true;void flushLinkedFile()}
+ return ok;
+}
+function renderAppTitle(){const title=currentProfile().title;$('#appTitle').textContent=title;document.title=title;$('#titleInput').value=title;$('#welcomeHint').textContent=NAMES.length?`${NAMES.length}명이 기다리고 있어요!`:'설정에서 이름을 추가해 주세요!'}
+function renderGroupControls(){const host=$('#groupSelect');host.replaceChildren();for(const p of profiles){const option=document.createElement('option');option.value=p.id;option.textContent=`${p.title} (${p.names.length}명)`;host.append(option)}host.value=activeProfileId;$('#deleteGroup').disabled=profiles.length<=1;renderAppTitle()}
+function clearSessionOnGroupChange(){session=null;busy=false;runToken++;$('#machineWrap').classList.remove('mixing','no-balls');$('#ejected').className='ejected';$('#revealCard').className='reveal-card';$('#confetti').replaceChildren()}
+function changeGroup(id){if(!profiles.some(p=>p.id===id)||id===activeProfileId)return;save();activeProfileId=id;loadProfile();clearSessionOnGroupChange();save();renderSetup();loadBulkEditor();showAddStatus('명단을 전환했습니다.');showToast('📂 다른 명단을 불러왔어요')}
+function createGroup(duplicate=false){if(profiles.length>=30){showToast('저장 가능한 명단은 최대 30개입니다.');return}save();const prev=currentProfile();const title=duplicate?`${prev.title} 복사본`:'새 랜덤뽑기';const p={id:createId(),title,names:duplicate?[...NAMES]:[],selected:duplicate?[...settings.selected]:[]};profiles.push(p);activeProfileId=p.id;loadProfile();clearSessionOnGroupChange();save();renderSetup();loadBulkEditor();$('#titleInput').focus();$('#titleInput').select();showAddStatus(duplicate?'기존 명단을 복제했습니다.':'새 명단을 만들었습니다. 제목과 이름을 입력해 주세요.')}
+function deleteCurrentGroup(){if(profiles.length<=1)return;if(!confirm(`‘${currentProfile().title}’ 명단을 삭제할까요?\n이 명단에 저장된 이름과 선택 설정이 삭제됩니다.`))return;profiles=profiles.filter(p=>p.id!==activeProfileId);activeProfileId=profiles[0].id;loadProfile();clearSessionOnGroupChange();save();renderSetup();loadBulkEditor();showToast('명단을 삭제했습니다.')}
+function applyTitle(){const title=cleanTitle($('#titleInput').value);if(!title){showToast('제목을 입력해 주세요.');$('#titleInput').focus();return}currentProfile().title=title;save();renderGroupControls();showToast('✏️ 제목이 변경되었습니다.')}
+function parseBulk(text){return uniqueNames(String(text).split(/[\n\r,;\t]+/).map(x=>x.trim()))}
+function loadBulkEditor(){if($('#bulkDetails').open)$('#bulkNames').value=NAMES.join('\n')}
+function addBulk(){const entries=parseBulk($('#bulkNames').value);if(!entries.length){showAddStatus('입력한 이름이 없습니다.',true);return}const existing=new Set(NAMES.map(normKey));const incoming=entries.filter(n=>!existing.has(normKey(n))).slice(0,MAX_PEOPLE-NAMES.length);if(!incoming.length){showAddStatus('새로 추가할 이름이 없습니다. 중복되었거나 등록 인원 한도에 도달했습니다.',true);return}NAMES.push(...incoming);settings.selected.push(...incoming);save();renderSetup();loadBulkEditor();showAddStatus(`${incoming.length}명 추가되었습니다. (전체 ${NAMES.length}명)`)}
+function replaceBulk(){const names=parseBulk($('#bulkNames').value);if(!names.length){showAddStatus('이름을 한 명 이상 입력해 주세요.',true);return}if(!confirm(`현재 명단 ${NAMES.length}명을 입력한 ${names.length}명으로 교체할까요?\n새 명단은 전원 추첨에 포함됩니다.`))return;NAMES=names;settings.selected=[...names];save();renderSetup();loadBulkEditor();showAddStatus(`${names.length}명으로 명단을 변경했습니다.`)}
+function snapshotData(){const p=currentProfile();if(p){p.names=[...NAMES];p.selected=NAMES.filter(n=>settings.selected.includes(n))}return {app:'lucky-capsule-html',version:3,snapshotId:createId(),profiles,activeProfileId,prefs:{mode:settings.mode,teamCount:settings.teamCount,teamBasis:settings.teamBasis,teamSize:settings.teamSize,teamLabel:settings.teamLabel,teamReveal:settings.teamReveal,sound:settings.sound,speed:settings.speed}}}
+function buildPortableHTML(){const doc=cleanTemplate.cloneNode(true);doc.querySelector('#capsuleEmbeddedState').textContent=JSON.stringify(snapshotData()).replace(/</g,'\\u003c');return '<!doctype html>\n'+doc.outerHTML}
+function downloadBackup(){save();const blob=new Blob([buildPortableHTML()],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lucky_capsule_saved.html';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('현재 제목과 명단이 포함된 HTML을 저장했어요')}
+function fileStatus(msg){$('#fileNotice').textContent=msg;$('#unlinkHtml').classList.toggle('hidden',!linkedFile)}
+async function linkHtmlFile(){if(!window.showSaveFilePicker){fileStatus('이 브라우저는 파일 직접 기록을 지원하지 않습니다. HTML 저장을 이용하세요.');return}if(!confirm('선택한 HTML 파일에 현재 제목과 전체 명단을 기록하고, 이후 명단 변경도 자동 반영합니다. 공개 배포할 파일에 개인정보가 포함되지 않도록 주의하세요. 계속할까요?'))return;try{const handle=await window.showSaveFilePicker({suggestedName:'lucky_capsule_saved.html',types:[{description:'랜덤뽑기 HTML',accept:{'text/html':['.html']}}]});linkedFile=handle;fileDirty=true;fileStatus('연결: '+handle.name+' · 기록 중…');await flushLinkedFile()}catch(e){if(e.name!=='AbortError')fileStatus('파일 연결 실패 · HTML 저장을 이용하세요.')}}
+async function flushLinkedFile(){if(fileWriting||!linkedFile||!fileDirty)return;fileWriting=true;try{while(fileDirty&&linkedFile){fileDirty=false;const handle=linkedFile;const contents=buildPortableHTML();fileStatus('연결: '+handle.name+' · 기록 중…');const stream=await handle.createWritable();try{await stream.write(contents);await stream.close()}catch(e){try{await stream.abort()}catch(_){}throw e}if(linkedFile===handle&&!fileDirty)fileStatus('✓ '+handle.name+' · HTML 자동 기록 완료')}}catch(e){linkedFile=null;fileDirty=false;fileStatus('HTML 기록 실패 · 브라우저에는 저장됩니다. 파일을 다시 연결하거나 HTML 저장을 이용하세요.')}finally{fileWriting=false;if(linkedFile&&fileDirty)void flushLinkedFile()}}
+function unlinkHtmlFile(){linkedFile=null;fileDirty=false;fileStatus('HTML 연결 해제 · 브라우저 자동 저장은 계속됩니다.')}
+async function importBackup(file){if(!file)return;try{if(file.size>10*1024*1024)throw Error('HTML 파일이 너무 큽니다.');const source=await file.text();const match=source.match(/<script\b[^>]*\bid=["']capsuleEmbeddedState["'][^>]*>([\s\S]*?)<\/script\s*>/i);if(!match)throw Error('이 버전에서 명단을 저장한 HTML 파일이 아닙니다.');const data=JSON.parse(match[1]);if(data?.app!=='lucky-capsule-html'||!Array.isArray(data.profiles))throw Error('저장된 명단이 없습니다.');const imported=data.profiles.map(validProfile).filter(Boolean).slice(0,30);if(!imported.length)throw Error('가져올 명단이 없습니다.');if(!confirm('현재 명단 전체를 이 HTML의 명단으로 교체할까요?'))return;profiles=imported;activeProfileId=profiles.some(p=>p.id===data.activeProfileId)?data.activeProfileId:profiles[0].id;loadProfile();clearSessionOnGroupChange();save();renderSetup();loadBulkEditor();showAddStatus(`${imported.length}개 명단을 불러왔습니다.`);showToast('📂 HTML 명단을 불러왔어요')}catch(err){showAddStatus(err.message||'HTML 파일을 읽지 못했습니다.',true)}finally{$('#importFile').value=''}}
+
+function iconSvg(kind){return kind==='sound'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':kind==='mute'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>':kind==='settings'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.8 1.4-1.8 3.1-2.2-.9a9 9 0 0 1-2 1.1l-.4 2.4h-3.6l-.4-2.4a9 9 0 0 1-2-1.1l-2.2.9-1.8-3.1 1.8-1.4a9 9 0 0 1 0-2.2l-1.8-1.4 1.8-3.1 2.2.9a9 9 0 0 1 2-1.1l.4-2.4h3.6l.4 2.4a9 9 0 0 1 2 1.1l2.2-.9 1.8 3.1-1.8 1.4a9 9 0 0 1 0 2.2Z" transform="translate(-.7 -2.7) scale(1.05)"/></svg>': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4"/></svg>'}
+function showToast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('show'),2400)}
+function randInt(max){if(max<=1)return 0;if(globalThis.crypto?.getRandomValues){const buf=new Uint32Array(1);const limit=Math.floor(4294967296/max)*max;let v;do{crypto.getRandomValues(buf);v=buf[0]}while(v>=limit);return v%max}return Math.floor(Math.random()*max)}
+function shuffle(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=randInt(i+1);[out[i],out[j]]=[out[j],out[i]]}return out}
+function goView(v){view=v;document.body.dataset.view=v;if(v==='setup')renderSetup();if(v==='play')renderBoard();scrollTo({top:0,behavior:'instant'})}
+function teamPlan(len,basis=settings.teamBasis,count=settings.teamCount,size=settings.teamSize){
+ if(!len)return {assigned:[],targets:[],vacancies:0};
+ if(basis==='size'){const n=Math.ceil(len/size);const assigned=Array.from({length:n},(_,i)=>Math.min(size,len-i*size));return {assigned,targets:Array(n).fill(size),vacancies:n*size-len}}
+ const assigned=Array.from({length:count},(_,i)=>Math.floor(len/count)+(i<len%count?1:0));return {assigned,targets:[...assigned],vacancies:0};
+}
+function teamStyle(i,label=settings.teamLabel){const base=TEAM_STYLES[i%TEAM_STYLES.length];return label==='number'||i>=TEAM_STYLES.length?{...base,name:`${i+1}팀`}:base}
+function validTeamSetup(){return settings.selected.length>0&&(settings.mode!=='teams'||settings.teamBasis==='size'||settings.selected.length>=settings.teamCount)}
+function renderSetup(){
+  $$('.mode-card').forEach(b=>{const on=b.dataset.mode===settings.mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  $('#teamsSettings').classList.toggle('hidden',settings.mode!=='teams');
+  $$('[data-team-basis]').forEach(b=>{const on=b.dataset.teamBasis===settings.teamBasis;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  $('#teamCountPanel').classList.toggle('hidden',settings.teamBasis!=='count');$('#teamSizePanel').classList.toggle('hidden',settings.teamBasis!=='size');
+  $$('[data-count]').forEach(b=>b.classList.toggle('active',Number(b.dataset.count)===settings.teamCount));
+  $$('[data-size]').forEach(b=>{const on=Number(b.dataset.size)===settings.teamSize;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});$('#teamSizeInput').value=settings.teamSize;
+  $$('[data-team-label]').forEach(b=>{const on=b.dataset.teamLabel===settings.teamLabel;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  $('#teamLabelHint').textContent=settings.teamLabel==='number'?'1팀, 2팀, 3팀… (발표 순서로도 활용할 수 있어요.)':'분홍팀, 민트팀, 노랑팀…';
+  $$('[data-reveal]').forEach(b=>b.classList.toggle('active',b.dataset.reveal===settings.teamReveal));
+  $('#studentGrid').innerHTML='';
+  for(const name of NAMES){
+   const active=settings.selected.includes(name);
+   const row=document.createElement('div');row.className='student-custom-row';
+   const btn=document.createElement('button');btn.type='button';btn.className='student-toggle'+(active?' active':'');btn.setAttribute('aria-pressed',String(active));btn.setAttribute('aria-label',`${name} ${active?'추첨 포함':'추첨 미포함'}`);
+   const check=document.createElement('span');check.className='check';check.setAttribute('aria-hidden','true');check.textContent=active?'✓':'';
+   const label=document.createElement('span');label.className='student-label';label.textContent=name;btn.append(check,label);
+   btn.addEventListener('click',()=>{settings.selected=active?settings.selected.filter(n=>n!==name):NAMES.filter(n=>settings.selected.includes(n)||n===name);save();renderSetup()});
+   const edit=document.createElement('button');edit.type='button';edit.className='student-edit';edit.textContent='✎';edit.title=`${name} 이름 수정`;edit.setAttribute('aria-label',`${name} 이름 수정`);
+   edit.addEventListener('click',()=>startInlineRename(name,row));
+   const remove=document.createElement('button');remove.type='button';remove.className='student-remove';remove.textContent='×';remove.title=`${name} 명단에서 삭제`;remove.setAttribute('aria-label',`${name} 명단에서 삭제`);
+   remove.addEventListener('click',()=>removeStudent(name));row.append(btn,edit,remove);$('#studentGrid').append(row);
+  }
+  if(!NAMES.length){
+   const hint=document.createElement('div');hint.className='empty-roster';hint.textContent='아직 등록된 이름이 없습니다. 위의 입력칸에서 이름을 추가하거나, 여러 명을 한 번에 입력해 주세요.';$('#studentGrid').append(hint);
+  }
+  renderGroupControls();
+  $('#selectedCount').textContent=`${settings.selected.length} / ${NAMES.length}명`;
+  $('#welcomeHint').textContent=NAMES.length?`${NAMES.length}명이 기다리고 있어요!`:'설정에서 이름을 추가해 주세요!';
+  const len=settings.selected.length,plan=teamPlan(len);const counts=plan.assigned.length<=10?plan.assigned.map(n=>n+'명').join(' / '):`${plan.assigned.length}팀 (팀당 최대 ${settings.teamSize}명)`;
+  $('#teamPreview').textContent=len?`${len}명 → ${plan.assigned.length}팀 · ${counts}${plan.vacancies?` · 빈자리 ${plan.vacancies}개`:''}`:'0명 → 참여자를 입력해 주세요';
+  let warning='';if(!len)warning='먼저 이름을 추가하고 참여자를 한 명 이상 선택해 주세요.';else if(!validTeamSetup())warning='선택한 학생 수보다 팀 개수가 많습니다.';
+  $('#setupWarning').textContent=warning;$('#beginDraw').disabled=!!warning;
+}
+function showAddStatus(msg,error=false){const el=$('#studentAddStatus');el.textContent=msg;el.classList.toggle('error',error)}
+function addStudent(){
+ const field=$('#studentNameInput'),raw=String(field.value||'').trim(),name=cleanName(raw);
+ if(!name){showAddStatus('추가할 이름을 입력해 주세요.',true);field.focus();return}
+ if([...raw].length>30){showAddStatus('이름은 30자 이내로 입력해 주세요.',true);field.focus();return}
+ if(NAMES.some(n=>normKey(n)===normKey(name))){showAddStatus(`‘${name}’은(는) 이미 명단에 있습니다.`,true);field.focus();return}
+ if(NAMES.length>=MAX_PEOPLE){showAddStatus(`최대 ${MAX_PEOPLE}명까지 등록할 수 있습니다.`,true);return}
+ NAMES.push(name);settings.selected.push(name);save();field.value='';renderSetup();showAddStatus(`✓ ‘${name}’ 추가 완료! 추첨에 포함되었습니다.`);playSound('click');field.focus();
+}
+function renameStudent(oldName,newRaw){const raw=String(newRaw||'').trim(),name=cleanName(raw);if(!name||[...raw].length>30){showAddStatus('이름은 1~30자로 입력해 주세요.',true);return false}if(normKey(name)!==normKey(oldName)&&NAMES.some(n=>normKey(n)===normKey(name))){showAddStatus(`‘${name}’은(는) 이미 등록되어 있습니다.`,true);return false}const idx=NAMES.indexOf(oldName);if(idx<0)return false;NAMES[idx]=name;settings.selected=settings.selected.map(n=>n===oldName?name:n);save();renderSetup();showAddStatus(`‘${oldName}’ → ‘${name}’으로 변경했습니다.`);return true}
+function startInlineRename(name,row){const field=document.createElement('input');field.className='rename-input';field.type='text';field.value=name;field.maxLength=30;field.setAttribute('aria-label',`${name} 새 이름`);const apply=document.createElement('button');apply.type='button';apply.className='rename-btn';apply.textContent='저장';const cancel=document.createElement('button');cancel.type='button';cancel.className='rename-btn';cancel.textContent='취소';const reset=()=>renderSetup();apply.addEventListener('click',()=>renameStudent(name,field.value));cancel.addEventListener('click',reset);field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renameStudent(name,field.value)}if(e.key==='Escape')reset()});row.replaceChildren(field,apply,cancel);field.focus();field.select()}
+function removeStudent(name){if(!NAMES.includes(name))return;if(!confirm(`‘${name}’을(를) 현재 명단에서 삭제할까요?\n(이미 진행한 추첨 결과는 바뀌지 않습니다.)`))return;NAMES=NAMES.filter(n=>n!==name);settings.selected=settings.selected.filter(n=>n!==name);save();renderSetup();showAddStatus(`‘${name}’을(를) 명단에서 삭제했습니다.`)}
+function setMode(m){settings.mode=m;save();renderSetup()}
+function resetSession(){runToken++;busy=false;const chosen=[...settings.selected];session={title:currentProfile().title,mode:settings.mode,students:chosen,drawn:[],teams:[],queue:[],total:chosen.length};if(settings.mode==='teams'){
+ const plan=teamPlan(chosen.length);const assigned=settings.teamBasis==='count'?shuffle(plan.assigned):plan.assigned;const targets=settings.teamBasis==='count'?[...assigned]:plan.targets;
+ session.teamBasis=settings.teamBasis;session.teamSize=settings.teamSize;
+ const slots=shuffle(assigned.flatMap((c,i)=>Array.from({length:c},()=>i)));session.teams=targets.map((c,i)=>({style:teamStyle(i),names:[],cap:c,added:[]}));session.queue=shuffle(chosen).map((name,i)=>({name,team:slots[i]}));
+ }else session.queue=shuffle(chosen).map(name=>({name,team:null}));
+ $('#machineWrap').classList.remove('mixing','no-balls');$('#ejected').className='ejected';$('#revealCard').className='reveal-card';$('#confetti').innerHTML='';$('#drawButton').disabled=false;$('#instantButton').disabled=false;
+}
+function getProcessed(){return session?session.drawn.length:0}
+function remaining(){return session?session.total-session.drawn.length:settings.selected.length}
+function renderBoard(){if(!session)return;
+ const mode=session.mode;$('#modeKicker').textContent=mode==='single'?'🎁 한 명 뽑기':mode==='order'?'🔢 순서 정하기':`👥 ${session.teams.length}팀 짜기${session.teamBasis==='size'?` · ${session.teamSize}명씩`: ''}`;
+ $('#boardTitle').textContent=mode==='teams'?'👥 우리 팀 결과':mode==='order'?'📋 발표 순서':'🎁 뽑힌 사람들';
+ $('#boardSubtitle').textContent=mode==='teams'?(remaining()===0&&session.teamBasis==='size'?'빈자리는 직접 입력하거나 랜덤으로 채울 수 있어요.':'친구들이 어느 팀에 들어갔는지 확인해요.'):mode==='order'?'1번부터 발표 순서가 차례로 정해져요.':'뽑힌 친구는 다음 추첨에서 제외돼요.';
+ $('#boardBadge').textContent=`${getProcessed()} / ${session.total}`;
+ $('#remainingPill').textContent=`🎁 남은 사람 ${remaining()}명`;
+ const pct=session.total?Math.round(getProcessed()*100/session.total):100;$('#progressLabel').textContent=`${pct}%`;$('#progressFill').style.width=`${pct}%`;
+ $('#teamGrid').classList.toggle('hidden',mode!=='teams');$('#boardList').classList.toggle('hidden',mode==='teams');
+ if(mode==='teams'){const host=$('#teamGrid');const top=host.scrollTop;host.replaceChildren(...session.teams.map((t,i)=>makeTeamBox(t,i,false)));host.scrollTop=top}
+ else{const list=$('#boardList');list.innerHTML='';if(!session.drawn.length){for(let i=0;i<Math.min(session.total,5);i++){const p=document.createElement('div');p.className='placeholder';p.textContent=`${mode==='order'?i+1+'. ':''}아직 안 뽑았어요`;list.append(p)}}else session.drawn.forEach((p,i)=>{const li=document.createElement('div');li.className='result-item';const idx=document.createElement('span');idx.className='result-index';idx.textContent=i+1;const name=document.createElement('span');name.className='result-name';name.textContent=p.name;li.append(idx,name);list.append(li)});list.scrollTop=list.scrollHeight}
+ const complete=remaining()===0;$('#drawButton').textContent=complete?'🎉 결과 보기':mode==='teams'&&settings.teamReveal==='auto'?'✨ 팀 자동 배정!':getProcessed()?'🎲 다음 뽑기!':'🎲 뽑기 시작!';
+ $('#instantButton').classList.toggle('hidden',mode==='single'||complete);
+ $('#instantButton').textContent=mode==='teams'?'⚡ 즉시 팀 배정':'⚡ 전체 공개';
+ $('#machineWrap').classList.toggle('no-balls',complete);
+}
+function supplementPool(team){const used=new Set(team.names.map(normKey));return session.students.filter(n=>!used.has(normKey(n)))}
+function updateSupplement(index,raw,random=false){
+ if(busy||!session||session.mode!=='teams'||session.teamBasis!=='size'||remaining()!==0)return false;
+ const t=session.teams[index];if(!t||t.names.length>=t.cap)return false;
+ let name;if(random){const pool=supplementPool(t);if(!pool.length){showToast('이 팀에 없는 추첨 참여자가 없습니다. 직접 입력해 주세요.');return false}name=pool[randInt(pool.length)]}else{const val=String(raw??'').trim();name=cleanName(val);if(!name||[...val].length>30){showToast('이름을 1~30자로 입력해 주세요.');return false}if(t.names.some(n=>normKey(n)===normKey(name))){showToast('이미 같은 팀에 있는 이름입니다.');return false}}
+ t.names.push(name);t.added.push({name,method:random?'랜덤':'직접'});refreshSupplement();playSound('pop');showToast(`${t.style.name}에 ${name} 추가!`);return true;
+}
+function undoSupplement(index,name){const t=session?.teams[index];if(busy||!t||!t.added.some(a=>a.name===name))return;t.names=t.names.filter(n=>n!==name);t.added=t.added.filter(a=>a.name!==name);refreshSupplement();showToast('추가한 팀원을 취소했어요.')}
+function refreshSupplement(){renderBoard();if(!$('#resultModal').classList.contains('hidden')){const top=$('#modalBody').scrollTop;openResults(false);$('#modalBody').scrollTop=top}}
+function makeTeamBox(t,index,final){
+ const b=document.createElement('div');b.className='team-box';b.style.setProperty('--team-bg',t.style.bg);b.style.setProperty('--team-border',t.style.border);b.style.setProperty('--team-text',t.style.text);
+ const hd=document.createElement('div');hd.className='team-label';const name=document.createElement('span');name.textContent='🎀 '+t.style.name;const count=document.createElement('span');count.className='team-count';count.textContent=`${t.names.length} / ${t.cap}명`;hd.append(name,count);b.append(hd);
+ const members=document.createElement('div');members.className='team-members';t.names.forEach((n,i)=>{const line=document.createElement('div');line.className='team-member';const label=document.createElement('span');label.textContent=(final?`${i+1}. `:'')+n;line.append(label);const extra=t.added.find(a=>a.name===n);if(extra){line.classList.add('supplemented');const mark=document.createElement('small');mark.textContent=extra.method+' 추가';const undo=document.createElement('button');undo.type='button';undo.className='supplement-undo';undo.textContent='×';undo.setAttribute('aria-label',`${t.style.name} ${n} 추가 취소`);undo.addEventListener('click',()=>undoSupplement(index,n));line.append(mark,undo)}members.append(line)});
+ if(!t.names.length&&remaining()>0){const p=document.createElement('div');p.className='team-placeholder';p.textContent='아직 팀원이 없어요';members.append(p)}b.append(members);
+ if(session.teamBasis==='size'&&remaining()===0&&t.names.length<t.cap){const panel=document.createElement('div');panel.className='vacancy-panel';const vacancy=document.createElement('div');vacancy.className='vacancy-label';vacancy.textContent=`빈자리 ${t.cap-t.names.length}개`;panel.append(vacancy);
+ const form=document.createElement('form');form.className='vacancy-form';const input=document.createElement('input');input.type='text';input.maxLength=30;input.placeholder='이름 입력';input.setAttribute('aria-label',`${t.style.name} 추가 팀원 이름`);const add=document.createElement('button');add.type='submit';add.textContent='추가';add.className='vacancy-button';form.append(input,add);form.addEventListener('submit',e=>{e.preventDefault();if(updateSupplement(index,input.value))input.value=''});panel.append(form);
+ const random=document.createElement('button');random.type='button';random.className='vacancy-button random-fill';random.textContent='🎲 랜덤 보충';random.disabled=!supplementPool(t).length;random.title='현재 참여자 중 이 팀에 없는 사람';random.addEventListener('click',()=>updateSupplement(index,'',true));panel.append(random);if(random.disabled){const hint=document.createElement('small');hint.textContent='추첨 가능한 다른 참여자 없음';panel.append(hint)}b.append(panel)}return b;
+}
+function setSpeed(){const factors={fast:.56,normal:1,slow:1.55};document.documentElement.style.setProperty('--motion',factors[settings.speed]);$('#speedSelect').value=settings.speed}
+function sleep(ms,token){return new Promise(resolve=>setTimeout(()=>resolve(token===runToken),ms))}
+function tone(freq=600,dur=.1,type='sine',volume=.05,offset=0){if(!settings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const t=audioCtx.currentTime+offset;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*.5),t+Math.max(.04,dur*.45));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+function hit(freq,dur=.09,offset=0,vol=.08){tone(freq,dur,'triangle',vol,offset);tone(freq*2,.05,'sine',vol*.38,offset+.01)}
+function playSound(what){
+ if(what==='click'){hit(520,.09,0,.08);tone(760,.06,'sine',.035,.03)}
+ if(what==='mix'){[220,300,390,270].forEach((n,i)=>hit(n,.10+i*.01,i*.08,.055));tone(160,.30,'sine',.018,.03)}
+ if(what==='pop'){hit(720,.12,0,.09);tone(980,.12,'sine',.055,.05);tone(1320,.08,'triangle',.038,.09)}
+ if(what==='win'){[740,920,1180,1460].forEach((n,i)=>hit(n,.14+i*.03,i*.09,.072));tone(1760,.18,'sine',.04,.38)}
+ if(what==='done'){[520,660,820,980,1180].forEach((n,i)=>hit(n,.18,i*.1,.07));tone(1560,.30,'sine',.045,.42)}
+}
+function confetti(){const host=$('#confetti');host.innerHTML='';for(let i=0;i<27;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.setProperty('--c',['#f67dac','#ffc85f','#8fd4a7','#9cb8fa','#b9a1f3'][i%5]);p.style.setProperty('--d',`${Math.random()*.19}s`);p.style.setProperty('--tx',`${(Math.random()-.5)*420}px`);p.style.setProperty('--ty',`${(Math.random()-.5)*440}px`);p.style.setProperty('--rot',`${(Math.random()-.5)*1200}deg`);host.append(p)}setTimeout(()=>host.replaceChildren(),2200)}
+function appendResult(item){if(!session)return;session.drawn.push(item);if(session.mode==='teams')session.teams[item.team].names.push(item.name);renderBoard()}
+async function drawNext(quick=false){if(busy||!session)return;if(!remaining()){openResults();return}
+ busy=true;$('#drawButton').disabled=true;$('#instantButton').disabled=true;
+ const token=runToken;const item=session.queue[session.drawn.length];const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const factor=quick||reduced?.2:{fast:.56,normal:1,slow:1.55}[settings.speed];
+ const machine=$('#machineWrap'),ball=$('#ejected'),card=$('#revealCard');card.className='reveal-card';ball.className='ejected';$('#confetti').replaceChildren();
+ machine.classList.add('mixing');if(!quick)playSound('mix');
+ if(!await sleep(quick?140:760*factor,token))return;
+ machine.classList.remove('mixing');ball.className='ejected show';if(!quick)playSound('click');
+ if(!await sleep(quick?130:710*factor,token))return;
+ ball.classList.add('open');$('#revealName').textContent=item.name;
+ $('#revealIntro').textContent=session.mode==='order'?`${session.drawn.length+1}번 발표자는?`:session.mode==='teams'?'팀이 정해졌어요!':'이번 주인공은?';
+ $('#revealTeam').textContent=session.mode==='teams'?`🎉 ${session.teams[item.team].style.name} 🎉`:'';
+ card.className='reveal-card show';if(!quick){playSound('win');confetti()}else playSound('pop');
+ if(!await sleep(quick?290:1070*factor,token))return;
+ appendResult(item);if(remaining()===0)playSound('done');
+ if(!await sleep(quick?140:430*factor,token))return;
+ card.className='reveal-card';ball.className='ejected';busy=false;renderBoard();
+ if(remaining()===0){showToast('🎉 모두 뽑았어요! 전체 결과를 확인하세요.');$('#drawButton').disabled=false;return}
+ $('#drawButton').disabled=false;$('#instantButton').disabled=false;
+}
+async function autoTeams(){if(busy||!session||session.mode!=='teams')return;while(session&&remaining()>0){await drawNext(true);if(busy)return}if(session&&remaining()===0)openResults()}
+function immediateAll(){if(busy||!session)return;while(remaining()>0)appendResult(session.queue[session.drawn.length]);playSound('done');renderBoard();openResults()}
+function resultText(){if(!session)return '';const top=`${session.title} — ${session.mode==='single'?'한 명 뽑기':session.mode==='order'?'발표 순서':'팀 짜기'}\n`;if(session.mode==='teams')return top+'\n'+session.teams.map(t=>`${t.style.name} (${t.names.length}/${t.cap}명)\n${t.names.length?t.names.map((n,i)=>`${i+1}. ${n}${t.added.some(a=>a.name===n)?' ('+t.added.find(a=>a.name===n).method+' 추가)':''}`).join('\n'):'(미배정)'}${session.teamBasis==='size'&&remaining()===0&&t.names.length<t.cap?'\n[빈자리 '+(t.cap-t.names.length)+'개]':''}`).join('\n\n');return top+'\n'+(session.drawn.map((it,i)=>`${i+1}. ${it.name}`).join('\n')||'(추첨 결과 없음)')}
+async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text)}else throw new Error('fallback')}catch(e){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){showToast('복사가 지원되지 않는 환경입니다.');return}}showToast('📋 결과를 복사했어요!')}
+function openResults(focus=true){if(!session)return;const completed=remaining()===0;$('#modalTitle').textContent=completed?'🎉 '+(session.mode==='teams'?'팀 짜기':session.mode==='order'?'순서 정하기':'뽑기')+' 완료!':'📋 지금까지의 뽑기 결과';const body=$('#modalBody');body.innerHTML='';const summary=document.createElement('div');summary.className='modal-subtitle';summary.textContent=`${session.total}명 중 ${session.drawn.length}명 추첨 완료`;if(completed&&session.mode==='teams'&&session.teamBasis==='size'){const vacancies=session.teams.reduce((n,t)=>n+t.cap-t.names.length,0),added=session.teams.reduce((n,t)=>n+t.added.length,0);summary.textContent+=` · 빈자리 ${vacancies}개 · 보충 ${added}명 (다른 팀과 중복 가능)`}body.append(summary);
+ if(!session.drawn.length){const e=document.createElement('div');e.className='empty-result';e.textContent='아직 추첨 결과가 없습니다.';body.append(e)}
+ else if(session.mode==='teams'){const grid=document.createElement('div');grid.className='final-team-grid';grid.append(...session.teams.map((t,i)=>makeTeamBox(t,i,true)));body.append(grid)}else{const grid=document.createElement('div');grid.className='final-list';session.drawn.forEach((s,i)=>{const b=document.createElement('div');b.className='result-item';const idx=document.createElement('span');idx.className='result-index';idx.textContent=i+1;const name=document.createElement('span');name.className='result-name';name.textContent=s.name;b.append(idx,name);grid.append(b)});body.append(grid)}
+ $('#resultModal').classList.remove('hidden');if(focus)$('#closeModal').focus()}
+function closeResults(){$('#resultModal').classList.add('hidden')}
+function maybeReset(){if(busy)return;if(session?.drawn.length&&!confirm('현재 뽑기 결과를 지우고 다시 시작할까요?'))return;resetSession();renderBoard();showToast('새 뽑기를 시작할 수 있어요!')}
+function changeToSetup(){if(busy){showToast('캡슐이 열리는 중이에요. 잠시 후 설정해 주세요.');return}goView('setup')}
+function initialize(){
+ $('#settingsButton').innerHTML=iconSvg('settings');$('#fullscreenButton').innerHTML=iconSvg('fullscreen');
+ const soundRefresh=()=>{$('#soundToggle').innerHTML=iconSvg(settings.sound?'sound':'mute');$('#soundToggle').setAttribute('aria-label',settings.sound?'효과음 끄기':'효과음 켜기')};soundRefresh();setSpeed();
+ $('#soundToggle').addEventListener('click',()=>{settings.sound=!settings.sound;save();soundRefresh();if(settings.sound)playSound('click');showToast(settings.sound?'🔊 효과음을 켰어요':'🔇 효과음을 껐어요')});
+ $('#settingsButton').addEventListener('click',changeToSetup);$('#welcomeStart').addEventListener('click',()=>{playSound('click');goView('setup')});$('#goHome').addEventListener('click',()=>goView('home'));
+ $('#fullscreenButton').addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}else showToast('이 브라우저는 전체화면을 지원하지 않습니다.')}catch(e){showToast('전체화면을 사용할 수 없는 환경입니다.')}});
+ $$('.mode-card').forEach(b=>b.addEventListener('click',()=>{playSound('click');setMode(b.dataset.mode)}));
+ $$('[data-count]').forEach(b=>b.addEventListener('click',()=>{settings.teamCount=Number(b.dataset.count);save();renderSetup();playSound('click')}));
+ $$('[data-team-basis]').forEach(b=>b.addEventListener('click',()=>{settings.teamBasis=b.dataset.teamBasis;save();renderSetup();playSound('click')}));
+ $$('[data-size]').forEach(b=>b.addEventListener('click',()=>{settings.teamSize=Number(b.dataset.size);save();renderSetup();playSound('click')}));
+ $('#teamSizeInput').addEventListener('change',e=>{const v=Number(e.target.value);if(!Number.isInteger(v)||v<2||v>MAX_PEOPLE){showToast('팀당 인원은 2~200명으로 입력해 주세요.');e.target.value=settings.teamSize;return}settings.teamSize=v;save();renderSetup()});
+ $$('[data-team-label]').forEach(b=>b.addEventListener('click',()=>{settings.teamLabel=b.dataset.teamLabel;save();renderSetup();playSound('click')}));
+ $$('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{settings.teamReveal=b.dataset.reveal;save();renderSetup();playSound('click')}));
+ $('#selectAll').addEventListener('click',()=>{settings.selected=[...NAMES];save();renderSetup()});$('#selectNone').addEventListener('click',()=>{settings.selected=[];save();renderSetup()});
+ $('#addStudentForm').addEventListener('submit',e=>{e.preventDefault();addStudent()});
+ $('#groupSelect').addEventListener('change',e=>changeGroup(e.target.value));
+ $('#titleForm').addEventListener('submit',e=>{e.preventDefault();applyTitle()});
+ $('#newGroup').addEventListener('click',()=>createGroup(false));
+ $('#duplicateGroup').addEventListener('click',()=>createGroup(true));
+ $('#deleteGroup').addEventListener('click',deleteCurrentGroup);
+ $('#exportGroups').addEventListener('click',downloadBackup);
+ $('#linkHtml').addEventListener('click',linkHtmlFile);$('#unlinkHtml').addEventListener('click',unlinkHtmlFile);
+ $('#importGroups').addEventListener('click',()=>$('#importFile').click());
+ $('#importFile').addEventListener('change',e=>importBackup(e.target.files?.[0]));
+ $('#bulkDetails').addEventListener('toggle',loadBulkEditor);
+ $('#bulkAppend').addEventListener('click',addBulk);
+ $('#bulkReplace').addEventListener('click',replaceBulk);
+ $('#copyNames').addEventListener('click',()=>copyText(NAMES.join('\n')));
+
+ $('#beginDraw').addEventListener('click',()=>{if(!validTeamSetup())return;if(session?.drawn.length&&!confirm('기존 추첨 결과를 초기화하고 새로 시작할까요?'))return;playSound('click');resetSession();goView('play')});
+ $('#drawButton').addEventListener('click',()=>{if(!session)return;if(!remaining()){openResults();return}if(session.mode==='teams'&&settings.teamReveal==='auto')autoTeams();else drawNext(false)});
+ $('#instantButton').addEventListener('click',immediateAll);$('#resetButton').addEventListener('click',maybeReset);
+ $('#viewResults').addEventListener('click',openResults);$('#copyResults').addEventListener('click',()=>copyText(resultText()));$('#modalCopy').addEventListener('click',()=>copyText(resultText()));
+ $('#closeModal').addEventListener('click',closeResults);$('#modalClose').addEventListener('click',closeResults);$('#resultModal').addEventListener('click',e=>{if(e.target===$('#resultModal'))closeResults()});
+ $('#speedSelect').addEventListener('change',e=>{settings.speed=e.target.value;save();setSpeed()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#resultModal').classList.contains('hidden')){closeResults();return}if(e.code==='Space'&&view==='play'&&!busy&&$('#resultModal').classList.contains('hidden')&&['BODY','MAIN','SECTION','DIV'].includes(document.activeElement?.tagName)){e.preventDefault();$('#drawButton').click()}})
+}
+initialize();
+renderGroupControls();
+save();
+</script>
+</body>
+</html>
