@@ -17,6 +17,18 @@ dialog{max-width:min(90vw,450px);width:100%;padding:26px;border:1px solid var(--
 @media(max-height:660px) and (min-width:761px){.shell{padding:12px 20px;gap:8px}.brandmark{width:34px;height:34px;font-size:15px}.title p{margin:2px 0 0}.tool{height:36px}.mode{padding:7px 15px}.stage{gap:9px;padding:12px 20px}.student{font-size:clamp(23px,3.5vw,43px)}.question{font-size:clamp(32px,5.3vw,65px)}.task{font-size:21px}.hint-word{font-size:27px;min-height:45px}.hint-label{font-size:12px}.hints{gap:6px;margin:0}.example{padding-top:6px}.example p{font-size:28px}.navbtn{padding:9px 14px}}
 @media(max-height:480px){body{overflow:auto}.shell{min-height:480px;height:auto;max-height:none}.stage{min-height:220px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* The round reward is rendered above the entire classroom screen. */
+.celebration{position:fixed;inset:0;z-index:100;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#f5f4f0dc;backdrop-filter:blur(5px);text-align:center}
+.celebration[hidden]{display:none!important}.reward{position:relative;z-index:2;width:min(90vw,760px);padding:clamp(24px,5vw,65px) 20px;border-radius:32px;background:#fff;border:3px solid #b8e2cc;box-shadow:0 22px 65px #146b6326;animation:reward-pop .58s cubic-bezier(.18,.9,.3,1.25) both}
+.reward-check{margin:0 auto 9px;border-radius:50%;background:#e5f3ee;color:#146b63;width:clamp(50px,8vw,90px);height:clamp(50px,8vw,90px);display:grid;place-items:center;font-size:clamp(32px,5vw,57px);font-weight:850;line-height:1}
+.reward-title{margin:0;font-size:clamp(65px,12vw,154px);font-weight:900;color:#146b63;letter-spacing:-.075em;line-height:1.12}
+.reward-round{margin:9px 0 0;font-size:clamp(19px,3vw,40px);font-weight:780;color:#425f55;letter-spacing:-.055em}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.confetti i{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);background:var(--c);border-radius:var(--r);opacity:0;transform:translate(-50%,-50%);animation:confetti-fly 1.65s cubic-bezier(.18,.73,.45,1) var(--delay) both}
+@keyframes reward-pop{0%{opacity:0;transform:scale(.72)}75%{opacity:1;transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
+@keyframes confetti-fly{0%{opacity:0;transform:translate(-50%,-50%) rotate(0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--turn))}}
+@media(max-width:760px){.group.controls{flex-wrap:wrap}.reward{border-radius:23px}}
+@media(prefers-reduced-motion:reduce){.reward{animation:none}.confetti i{animation:none!important;display:none}}
 </style>
 </head>
 <body>
@@ -35,6 +47,7 @@ dialog{max-width:min(90vw,450px);width:100%;padding:26px;border:1px solid var(--
   <div class="group controls">
     <button class="tool" type="button" id="hintToggle" aria-pressed="false" title="H: 힌트 켜기/끄기"><span class="switch" aria-hidden="true"></span>힌트</button>
     <button class="tool" type="button" id="exampleToggle" aria-pressed="false" title="A: 답변 예시 표시/숨기기">답변 예시</button>
+    <button class="tool" type="button" id="soundToggle" aria-pressed="true" title="S: 라운드 완료 효과음 켜기/끄기"><span class="switch" aria-hidden="true"></span>효과음</button>
     <button class="tool" type="button" id="fullscreen" title="F: 전체 화면"><span class="icon" aria-hidden="true">⛶</span><span>전체 화면</span></button>
     <button class="tool" type="button" id="reset" title="라운드 초기화" aria-label="라운드 초기화"><span class="icon" aria-hidden="true">↻</span></button>
   </div>
@@ -47,9 +60,13 @@ dialog{max-width:min(90vw,450px);width:100%;padding:26px;border:1px solid var(--
   <section class="example" id="example" hidden aria-label="답변 예시"><small>답변 예시 (다른 답도 가능해요)</small><p id="exampleText"></p></section>
 </main>
 <footer class="bottom">
-  <div class="status"><strong id="number">문제 1</strong> · 한 라운드에 14명<br class="keyboard"><span class="keyboard"><span class="kbd">→</span><span class="kbd">PgDn</span> 다음 · <span class="kbd">←</span> 이전 · <span class="kbd">H</span> 힌트 · <span class="kbd">A</span> 예시 · <span class="kbd">F</span> 전체 화면</span></div>
+  <div class="status"><strong id="number">문제 1</strong> · 한 라운드에 14명<br class="keyboard"><span class="keyboard"><span class="kbd">→</span><span class="kbd">PgDn</span> 다음 · <span class="kbd">←</span> 이전 · <span class="kbd">H</span> 힌트 · <span class="kbd">A</span> 예시 · <span class="kbd">S</span> 효과음 · <span class="kbd">F</span> 전체 화면</span></div>
   <div class="actions"><button class="navbtn" type="button" id="previous">← 이전</button><button class="navbtn next" type="button" id="next">다음 문제 <span aria-hidden="true">→</span></button></div>
 </footer>
+</div>
+<div id="celebration" class="celebration" hidden role="status" aria-live="polite">
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="reward"><div class="reward-check" aria-hidden="true">✓</div><p class="reward-title">좋아요!</p><p class="reward-round" id="celebrationRound"></p></div>
 </div>
 <dialog id="resetDialog"><h2>처음부터 시작할까요?</h2><p>발표 순서와 문제를 새로 뽑고 1라운드부터 시작합니다. 현재 연습 모드와 힌트 설정은 유지됩니다.</p><div class="actions"><button class="navbtn" type="button" id="cancelReset">취소</button><button class="navbtn next" type="button" id="confirmReset">다시 시작</button></div></dialog>
 <script>
@@ -74,6 +91,64 @@ function andParticle(noun,mode){return mode==="hago"?"하고":hasBatchim(noun)?"
 function balancedHints(verb){const a=shuffle(verb.nouns),ends=a.filter(hasBatchim),noEnds=a.filter(x=>!hasBatchim(x));if(ends.length&&noEnds.length){const first=[ends[0],noEnds[0]];return shuffle([...first,a.find(x=>!first.includes(x))]);}return a.slice(0,3)}
 let studentQueue=[],verbQueue=[],history=[],index=0,mode="single",hintOn=false,exampleOn=false;
 let lastStudent=null,lastVerb=null;
+let soundOn=true,audioContext=null,celebrating=false,celebrationTimer=null;
+const rewardDuration=1850;
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+function armAudio(){
+ if(!soundOn||!AudioContextClass)return null;
+ try{
+  if(!audioContext||audioContext.state==="closed")audioContext=new AudioContextClass();
+  if(audioContext.state==="suspended"||audioContext.state==="interrupted")return audioContext.resume().then(()=>audioContext).catch(()=>null);
+  return Promise.resolve(audioContext);
+ }catch(e){return null;}
+}
+function playRewardSound(){
+ if(!soundOn)return;
+ const ready=armAudio();
+ if(!ready)return;
+ ready.then(ctx=>{
+  if(!ctx||ctx.state!=="running"||!soundOn||!celebrating)return;
+  try{
+   const t=ctx.currentTime+.025;
+   // Four short ascending original chimes, synthesized locally.
+   [523.25,659.25,783.99,1046.5].forEach((hz,i)=>{
+    const at=t+i*.115,duration=i===3?.34:.19;
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(hz,at);
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(i===3?.095:.12,at+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(at);osc.stop(at+duration+.015);
+   });
+  }catch(e){/* Keep the visual reward when audio is unavailable. */}
+ });
+}
+function toggleSound(){
+ soundOn=!soundOn;
+ $("soundToggle").setAttribute("aria-pressed",String(soundOn));
+ if(soundOn)armAudio();
+}
+function hideCelebration(){
+ if(celebrationTimer!==null)clearTimeout(celebrationTimer);
+ celebrationTimer=null;celebrating=false;
+ $("celebration").hidden=true;$("confetti").replaceChildren();
+}
+function celebrateRound(round){
+ hideCelebration();celebrating=true;
+ $("celebrationRound").textContent=round+"라운드 완료!";
+ const colors=["#16a34a","#128579","#eab308","#ee6c63","#5c91db","#f59e0b"];
+ const pieces=Array.from({length:34},(_,i)=>{
+  const el=document.createElement("i"),angle=(i/34)*Math.PI*2+(Math.random()-.5)*.22,dist=.31+Math.random()*.23;
+  const styles={"--x":Math.cos(angle)*dist*100+"vw","--y":Math.sin(angle)*dist*100+"vh","--c":colors[i%colors.length],"--turn":(Math.random()>.5?1:-1)*(210+Math.random()*620)+"deg","--w":(8+Math.random()*7)+"px","--h":(14+Math.random()*10)+"px","--r":i%4===0?"50%":"2px","--delay":Math.random()*.12+"s"};
+  for(const [key,value] of Object.entries(styles))el.style.setProperty(key,value);
+  return el;
+ });
+ $("confetti").replaceChildren(...pieces);
+ $("celebration").hidden=false;
+ playRewardSound();
+ celebrationTimer=setTimeout(hideCelebration,rewardDuration);
+}
 function nextFromQueue(kind){const isStudent=kind==="student";let q=isStudent?studentQueue:verbQueue;const last=isStudent?lastStudent:lastVerb;if(!q.length){q=shuffle(isStudent?students:verbs);if(q.length>1&&q[0]===last)[q[0],q[1]]=[q[1],q[0]];if(isStudent)studentQueue=q;else verbQueue=q;}const x=q.shift();if(isStudent)lastStudent=x;else lastVerb=x;return x;}
 function createQuestion(){const student=nextFromQueue("student"),verb=nextFromQueue("verb");return {student,verb,hints:balancedHints(verb),mixed:Math.random()<.5?"hago":"wagwa"};}
 function current(){return history[index]}
@@ -98,9 +173,18 @@ function render(){const q=current(),m=activeMode(),n=index+1,r=Math.floor(index/
  $("number").textContent="문제 "+n;$("previous").disabled=index===0;
  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
 }
-function resetQuestions(){studentQueue=[];verbQueue=[];lastStudent=null;lastVerb=null;history=[createQuestion()];index=0;exampleOn=false;render();}
-function goNext(){if(index===history.length-1)history.push(createQuestion());index++;exampleOn=false;render();}
-function goPrev(){if(index===0)return;index--;exampleOn=false;render();}
+function resetQuestions(){hideCelebration();studentQueue=[];verbQueue=[];lastStudent=null;lastVerb=null;history=[createQuestion()];index=0;exampleOn=false;render();}
+function goNext(){
+ if(celebrating)return;
+ // The reward fires only when the class completes a round for the first time.
+ // Returning to a previous question and moving forward does not count again.
+ const isNew=index===history.length-1;
+ if(isNew)history.push(createQuestion());
+ index++;exampleOn=false;render();
+ if(isNew&&index%students.length===0)celebrateRound(index/students.length);
+ else armAudio();
+}
+function goPrev(){if(celebrating||index===0)return;index--;exampleOn=false;render();}
 function toggleHint(){hintOn=!hintOn;render();}
 function toggleExample(){exampleOn=!exampleOn;render();}
 function setMode(m){mode=m;exampleOn=false;render();}
@@ -109,7 +193,7 @@ function syncFullscreen(){$("fullscreen").lastElementChild.textContent=document.
 document.addEventListener("fullscreenchange",syncFullscreen);
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 $("next").addEventListener("click",goNext);$("previous").addEventListener("click",goPrev);
-$("hintToggle").addEventListener("click",toggleHint);$("exampleToggle").addEventListener("click",toggleExample);$("fullscreen").addEventListener("click",fullscreen);
+$("soundToggle").addEventListener("click",toggleSound);$("hintToggle").addEventListener("click",toggleHint);$("exampleToggle").addEventListener("click",toggleExample);$("fullscreen").addEventListener("click",fullscreen);
 $("reset").addEventListener("click",()=>$("resetDialog").showModal());$("cancelReset").addEventListener("click",()=>$("resetDialog").close());$("confirmReset").addEventListener("click",()=>{$("resetDialog").close();resetQuestions();});
 document.addEventListener("keydown",e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||$("resetDialog").open||e.repeat)return;
@@ -120,6 +204,7 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();goPrev();
  }else if(key==="h"){e.preventDefault();toggleHint();}
  else if(key==="a"){e.preventDefault();toggleExample();}
+ else if(key==="s"){e.preventDefault();toggleSound();}
  else if(key==="f"){e.preventDefault();fullscreen();}
  else if(["1","2","3","4"].includes(key)){e.preventDefault();setMode(["single","hago","wagwa","mixed"][Number(key)-1]);}
 });
