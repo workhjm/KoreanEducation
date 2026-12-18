@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light"><title>4-1. -아요/어요 형태 연습</title>
+<style>
+:root{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#172131;background:#f5f7fb;--red:#dc272d;--line:#e4e8f0;--muted:#748092;--ink:#172131}
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.36}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ec8e90;outline-offset:3px}.app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -20%,#eaf0ff 0%,transparent 60%),#f5f7fb}header{height:clamp(54px,9vh,76px);flex-shrink:0;padding:0 clamp(12px,4vw,54px);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e6eaf1;background:#ffffffc9}.heading{display:flex;align-items:center;gap:13px;min-width:0}.unit{color:var(--red);background:#fff1ef;font-weight:900;border:1px solid #ffd8d5;border-radius:12px;padding:8px 11px;font-size:clamp(15px,2.2vw,22px);white-space:nowrap}h1{margin:0;font-size:clamp(15px,2.1vw,22px);letter-spacing:-.05em;white-space:nowrap}.header-actions{display:flex;gap:7px}.iconbtn{background:white;color:#48576d;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14px;font-weight:750;white-space:nowrap}.iconbtn:hover,.secondary:hover{background:#eef1f7}.iconbtn.active{color:var(--red);background:#fff3f2;border-color:#f6ccca}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;width:min(100%,1280px);margin:auto;gap:clamp(8px,1.6vh,16px);padding:clamp(8px,1.7vh,18px) clamp(12px,3vw,38px) clamp(9px,1.8vh,18px)}.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;font-size:clamp(13px,1.8vw,17px);color:var(--muted);font-weight:700}.counter{font-variant-numeric:tabular-nums;white-space:nowrap}.counter strong{color:var(--ink);font-size:1.25em}.card{flex:1;min-height:0;background:white;border:1px solid #e5e9ef;border-radius:clamp(18px,3vw,32px);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 14px 50px #26344d0c}.track{height:5px;background:#edf0f5;flex-shrink:0}.progress{height:100%;background:var(--red);transition:width .17s}.cardbody{min-height:0;flex:1;display:grid;grid-template-rows:1.08fr .92fr;padding:clamp(10px,2.5vh,26px) clamp(12px,4vw,56px)}.question{min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(4px,1.6vh,15px)}.instruction{font-weight:700;color:var(--muted);font-size:clamp(13px,2vw,20px);margin:0}.word{margin:0;font-weight:850;font-size:clamp(43px,min(11.3vw,13vh),124px);line-height:1.12;letter-spacing:-.065em;white-space:nowrap}.da{color:#afb6bf}.options{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);width:100%}.option{border:2px solid var(--line);border-radius:clamp(10px,1.8vw,18px);color:#596578;background:#fafbfc;flex:0 1 220px;text-align:center;padding:clamp(5px,1.3vh,14px) 5px;line-height:1.2;font-weight:800;font-size:clamp(20px,min(4.8vw,5.0vh),43px);white-space:nowrap;transition:color .13s,background .13s,border .13s}.option.correct{color:var(--red);border-color:var(--red);background:#fff0ef}.option.dim{opacity:.40}.answer-zone{border-top:2px dashed #e9edf2;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:0;gap:clamp(3px,1vh,10px)}.answer-label{font-weight:750;color:#8591a2;font-size:clamp(12px,1.6vw,16px)}.answer{font-weight:850;font-size:clamp(42px,min(11.5vw,14vh),132px);line-height:1.1;letter-spacing:-.065em;white-space:nowrap}.answer>.red{color:var(--red)}.answer.placeholder{font-weight:300;color:#c9d0db;letter-spacing:0}.note{font-size:clamp(12px,1.4vw,16px);font-weight:650;color:#6d788a;height:1.4em}.note:empty{visibility:hidden}.actions{display:grid;grid-template-columns:minmax(84px,1fr) minmax(142px,2fr) minmax(84px,1fr);gap:10px;max-width:760px;width:100%;margin:auto;flex-shrink:0}.actions button{min-height:clamp(44px,7.4vh,65px);border-radius:15px;font-size:clamp(14px,2vw,20px);font-weight:800}.secondary{border:1px solid var(--line);background:white;color:#526075}.primary{border:1px solid var(--red);background:var(--red);color:white;box-shadow:0 6px 16px #dc272d22}.primary:hover{background:#be2025}.primary.answered{background:#fff3f2;color:var(--red);border-color:#eeb9b7;box-shadow:none}.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}.keys{font-size:12px;color:#7c8796}.tools-right{display:flex;gap:7px}.toolbtn{border:1px solid var(--line);background:white;color:#536176;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:750}.toolbtn:hover{background:#edf0f5}.toolbtn.running{color:var(--red);background:#fff1ef}.key{padding:2px 5px;background:#fff;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(500px,100%);max-width:100%;border:0;padding:0;color:var(--ink);box-shadow:-12px 0 80px #14213c30}dialog::backdrop{background:#14213c55}.panel{height:100%;display:flex;flex-direction:column}.panel-header{display:flex;align-items:center;justify-content:space-between;padding:20px 23px;border-bottom:1px solid var(--line)}.panel-header h2{margin:0;font-size:22px}.panel-main{overflow:auto;flex:1;padding:20px 23px}.panel-main section{margin-bottom:23px}.panel-main h3{font-size:15px;margin:0 0 10px}.filter-row{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:white;color:#697588;font-weight:700;font-size:13px}.filter.active{border-color:#f0b5b3;background:#fff1ef;color:var(--red)}.setting-row{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:10px;font-size:14px;font-weight:650;color:#5e6b7e}.setting-row select,.search{border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--ink);background:white}.search{width:100%;font-size:14px;margin-bottom:8px}.list-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.list-head span{font-size:12px;color:var(--muted)}.list-controls{display:flex;justify-content:flex-end;gap:7px;margin-bottom:8px}.list-controls button{border:0;background:transparent;color:#54657e;font-weight:700;font-size:12px}.wordlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:290px;overflow:auto}.wordcheck{display:flex;align-items:center;gap:7px;border:1px solid var(--line);padding:9px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;min-width:0}.wordcheck input{accent-color:var(--red);flex-shrink:0}.wordcheck small{font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap}.source-note{font-size:12px;color:#6d788a;line-height:1.6;background:#f5f7fb;padding:12px;border-radius:11px}.panel-footer{display:flex;gap:8px;padding:15px 23px;border-top:1px solid var(--line)}.panel-footer button{min-height:44px;border-radius:12px;font-weight:800;flex:1}.panel-footer .primary{flex:1.6}.warn{color:var(--red);font-size:12px;font-weight:750;margin-top:8px;min-height:1.2em}
+@media(max-width:650px){.header-actions{gap:4px}.iconbtn{padding:8px;font-size:11px}.heading{gap:7px}.unit{padding:6px}.tools{justify-content:center}.keys{display:none}.tools-right{width:100%;justify-content:center}.wordlist{max-height:235px}.actions{gap:5px}.actions button{border-radius:11px}.word{font-size:clamp(44px,min(12.3vw,14vh),90px)}.answer{font-size:clamp(44px,min(12.7vw,15vh),98px)}}
+@media(max-height:500px){header{height:43px}.stage{gap:5px;padding-top:5px;padding-bottom:5px}.cardbody{padding:5px 12px}.word,.answer{font-size:clamp(28px,12.4vh,64px)}.option{font-size:clamp(16px,4.8vh,28px);padding:4px}.note{font-size:10px}.meta{font-size:11px}.instruction,.answer-label{font-size:11px}.actions button{min-height:34px;font-size:13px}.toolbtn{padding:4px 9px;font-size:11px}.question{gap:3px}.answer-zone{gap:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.challenge-button{color:#a53c25;background:#fff6eb;border-color:#f2d4bb;font-weight:850}
+.challenge-button.active{background:#fff0ef;color:var(--red);border-color:#f3b8b7}
+.challenge-progress{display:flex;align-items:center;gap:8px;color:#b3422b;background:#fff4e9;border:1px solid #f3d8c4;font-size:clamp(12px,1.6vw,15px);font-weight:850;border-radius:9px;padding:5px 10px;white-space:nowrap}
+.challenge-progress[hidden],.celebration[hidden]{display:none}
+.challenge-meter{height:6px;background:#efddcf;border-radius:99px;width:clamp(35px,7vw,100px);overflow:hidden}
+.challenge-meter span{display:block;background:#db5636;width:0;height:100%;border-radius:99px;transition:width .17s}
+.challenge-controls{display:inline-flex;align-items:center;gap:5px;padding:3px;border:1px solid #eabf9c;background:#fff8f0;border-radius:12px;flex-shrink:0}
+.challenge-controls input{width:40px;text-align:center;background:white;border:1px solid #e7c7ae;border-radius:7px;padding:6px 3px;color:#9c3229;font-weight:850;font-size:15px}
+.challenge-controls input[aria-invalid="true"]{border:2px solid var(--red);background:#fff0ef}
+.challenge-controls .challenge-button{border:none;padding:6px 10px;background:transparent;white-space:nowrap}
+.challenge-controls .challenge-button.active{background:#dc272d;color:white}
+.challenge-off{font-size:11px;padding:5px 6px;color:#9e554a;border:1px solid #eabf9c}.challenge-off[hidden]{display:none}
+.celebration{position:fixed;inset:0;z-index:20;background:rgba(255,249,240,.88);display:grid;place-items:center;overflow:hidden;cursor:pointer;backdrop-filter:blur(4px)}
+.celebration-message{position:relative;z-index:1;text-align:center;color:#b93928;padding:20px 25px;animation:celebratePop .5s cubic-bezier(.2,.9,.2,1.4) both;pointer-events:none}
+.celebration-title{font-size:clamp(72px,min(15vw,24vh),164px);font-weight:950;line-height:1.05;letter-spacing:-.10em;color:#de262a;text-shadow:0 5px 0 #ffddaf}
+.celebration-sub{margin-top:18px;font-size:clamp(18px,4vw,38px);color:#a75b32;font-weight:850;letter-spacing:-.045em}
+.confetti{position:absolute;left:50%;top:48%;width:12px;height:12px;background:var(--confetti-color);border-radius:3px;animation:burst 1.55s cubic-bezier(.12,.58,.32,1) both;animation-delay:var(--delay)}
+@keyframes celebratePop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0deg)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}}
+.tools-right{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:900px){.keys{display:none}.tools{justify-content:center}.tools-right{width:100%;justify-content:center}}
+@media(max-width:430px){.challenge-meter{display:none}.meta{gap:4px;font-size:11px}.challenge-progress{font-size:11px;padding:4px 6px}.counter strong{font-size:1.15em}.tools-right{gap:5px}.toolbtn{padding:6px 8px;font-size:11px}.challenge-controls input{width:36px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.confetti,.celebration-message{animation:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="heading"><span class="unit">4-1</span><h1>-아요/어요 형태 연습</h1></div><div class="header-actions"><button class="iconbtn" id="sound" title="효과음 켜기/끄기">🔊 효과음</button><button class="iconbtn" id="full" title="전체 화면(F)">⛶ 전체 화면</button><button class="iconbtn" id="settings">⚙ 설정</button></div></header>
+<main class="stage">
+  <div class="meta"><span id="mode">동사 · 1급</span><div class="challenge-progress" id="challengeProgress" hidden aria-live="polite"><span id="challengeCount"></span><span class="challenge-meter" aria-hidden="true"><span id="challengeFill"></span></span></div><span class="counter" id="counter"></span></div>
+  <section class="card" aria-label="동사 활용 연습">
+    <div class="track"><div class="progress" id="progress"></div></div>
+    <div class="cardbody">
+      <div class="question"><p class="instruction">어떻게 말해요?</p><div id="word" class="word" aria-live="polite"></div>
+        <div class="options" aria-label="활용 유형"><div class="option" data-cat="아요">-아요</div><div class="option" data-cat="어요">-어요</div><div class="option" data-cat="해요">-해요</div></div>
+      </div>
+      <div class="answer-zone"><div class="answer-label">정답</div><div class="answer placeholder" id="answer" aria-live="polite">?</div><div class="note" id="note"></div></div>
+    </div>
+  </section>
+  <div class="actions"><button class="secondary" id="prev">‹ 이전</button><button class="primary" id="advance">정답 확인</button><button class="secondary" id="skip">다음 문제 ›</button></div>
+  <div class="tools"><div class="keys"><span class="key">→ / Page Down / Space</span> 정답 → 다음 문제　<span class="key">← / Page Up</span> 이전 단계</div><div class="tools-right"><div class="challenge-controls"><input id="challengeInput" type="text" inputmode="numeric" value="5" maxlength="2" aria-label="한 학생의 도전 문제 수" title="1~75 사이의 숫자를 입력하세요"><button type="button" class="toolbtn challenge-button" id="challenge" title="입력한 문제 수로 도전을 시작하세요">N개 문제 도전!</button><button type="button" class="toolbtn challenge-off" id="challengeOff" hidden>끄기</button></div><button class="toolbtn" id="shuffle">⤨ 새로 섞기</button><button class="toolbtn" id="auto">▶ 자동재생</button><button class="toolbtn" id="choose">단어 선택</button></div></div>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="settingtitle"><div class="panel">
+  <div class="panel-header"><h2 id="settingtitle">수업 설정</h2><button class="iconbtn" id="close">닫기 ✕</button></div>
+  <div class="panel-main">
+    <section><h3>활용 유형</h3><div class="filter-row" id="filters"></div></section>
+    <section><h3>출제 방식</h3>
+      <label class="setting-row">순서<select id="order"><option value="random">무작위 (중복 없이)</option><option value="seq">가나다순</option></select></label>
+      <label class="setting-row">자동재생 문제 표시<select id="qtime"><option>3</option><option selected>5</option><option>7</option><option>10</option><option>15</option></select>초</label>
+      <label class="setting-row">자동재생 정답 표시<select id="atime"><option>2</option><option selected>3</option><option>5</option><option>7</option></select>초</label>
+    </section>
+    <section><div class="list-head"><h3>출제 단어 선택</h3><span id="selected"></span></div><input class="search" id="search" type="search" placeholder="동사 검색" aria-label="동사 검색"><div class="list-controls"><button id="allvis">표시 단어 전체 선택</button><button id="nonevis">표시 단어 해제</button></div><div class="wordlist" id="wordlist"></div><div class="warn" id="warning"></div></section>
+    <div class="source-note">출처: 프로젝트 파일 ‘(국통) 등급별 어휘 및 문법.xlsx’의 1급 동사.<br>동형어는 통합하고 ㄷ·르·ㅂ 불규칙, ㅡ 탈락(끄다, 쓰다), 높임 동사(계시다, 잡수시다, 주무시다)는 제외했습니다. 모음 축약 및 하다→해요는 포함합니다.</div>
+  </div>
+  <div class="panel-footer"><button class="secondary" id="reset">전체 초기화</button><button class="primary" id="apply">설정 적용</button></div>
+</div></dialog>
+<div id="celebration" class="celebration" hidden role="status" aria-live="assertive" title="클릭하거나 다음 버튼을 눌러 계속하기">
+  <div class="celebration-message"><div class="celebration-title">좋아요!</div><div class="celebration-sub" id="celebrationSub"></div></div>
+  <div id="confetti" aria-hidden="true"></div>
+</div>
+<script>
+const VOCAB=[{"word":"가다","cat":"아요","base":"가","red":"요","answer":"가요","note":""},{"word":"가르치다","cat":"어요","base":"가르","red":"쳐요","answer":"가르쳐요","note":""},{"word":"가지다","cat":"어요","base":"가","red":"져요","answer":"가져요","note":""},{"word":"갈아타다","cat":"아요","base":"갈아타","red":"요","answer":"갈아타요","note":""},{"word":"걸다","cat":"어요","base":"걸","red":"어요","answer":"걸어요","note":""},{"word":"걸리다","cat":"어요","base":"걸","red":"려요","answer":"걸려요","note":""},{"word":"그리다","cat":"어요","base":"그","red":"려요","answer":"그려요","note":""},{"word":"기다리다","cat":"어요","base":"기다","red":"려요","answer":"기다려요","note":""},{"word":"끝나다","cat":"아요","base":"끝나","red":"요","answer":"끝나요","note":""},{"word":"나가다","cat":"아요","base":"나가","red":"요","answer":"나가요","note":""},{"word":"나다","cat":"아요","base":"나","red":"요","answer":"나요","note":""},{"word":"나오다","cat":"아요","base":"나","red":"와요","answer":"나와요","note":""},{"word":"내리다","cat":"어요","base":"내","red":"려요","answer":"내려요","note":""},{"word":"넣다","cat":"어요","base":"넣","red":"어요","answer":"넣어요","note":""},{"word":"놀다","cat":"아요","base":"놀","red":"아요","answer":"놀아요","note":""},{"word":"다녀오다","cat":"아요","base":"다녀","red":"와요","answer":"다녀와요","note":""},{"word":"다니다","cat":"어요","base":"다","red":"녀요","answer":"다녀요","note":""},{"word":"닫다","cat":"아요","base":"닫","red":"아요","answer":"닫아요","note":""},{"word":"도와주다","cat":"어요","base":"도와","red":"줘요","answer":"도와줘요","note":""},{"word":"돌아가다","cat":"아요","base":"돌아가","red":"요","answer":"돌아가요","note":""},{"word":"돌아오다","cat":"아요","base":"돌아","red":"와요","answer":"돌아와요","note":""},{"word":"되다","cat":"어요","base":"","red":"돼요","answer":"돼요","note":""},{"word":"드리다","cat":"어요","base":"드","red":"려요","answer":"드려요","note":""},{"word":"들다","cat":"어요","base":"들","red":"어요","answer":"들어요","note":""},{"word":"들어가다","cat":"아요","base":"들어가","red":"요","answer":"들어가요","note":""},{"word":"들어오다","cat":"아요","base":"들어","red":"와요","answer":"들어와요","note":""},{"word":"마시다","cat":"어요","base":"마","red":"셔요","answer":"마셔요","note":""},{"word":"만나다","cat":"아요","base":"만나","red":"요","answer":"만나요","note":""},{"word":"만들다","cat":"어요","base":"만들","red":"어요","answer":"만들어요","note":""},{"word":"말다","cat":"아요","base":"말","red":"아요","answer":"말아요","note":"말아요/마요 모두 쓸 수 있어요."},{"word":"맞다","cat":"아요","base":"맞","red":"아요","answer":"맞아요","note":""},{"word":"먹다","cat":"어요","base":"먹","red":"어요","answer":"먹어요","note":""},{"word":"바꾸다","cat":"어요","base":"바","red":"꿔요","answer":"바꿔요","note":""},{"word":"받다","cat":"아요","base":"받","red":"아요","answer":"받아요","note":""},{"word":"배우다","cat":"어요","base":"배","red":"워요","answer":"배워요","note":""},{"word":"보내다","cat":"어요","base":"보내","red":"요","answer":"보내요","note":""},{"word":"보다","cat":"아요","base":"","red":"봐요","answer":"봐요","note":""},{"word":"불다","cat":"어요","base":"불","red":"어요","answer":"불어요","note":""},{"word":"빌리다","cat":"어요","base":"빌","red":"려요","answer":"빌려요","note":""},{"word":"사귀다","cat":"어요","base":"사귀","red":"어요","answer":"사귀어요","note":""},{"word":"사다","cat":"아요","base":"사","red":"요","answer":"사요","note":""},{"word":"살다","cat":"아요","base":"살","red":"아요","answer":"살아요","note":""},{"word":"쉬다","cat":"어요","base":"쉬","red":"어요","answer":"쉬어요","note":""},{"word":"시키다","cat":"어요","base":"시","red":"켜요","answer":"시켜요","note":""},{"word":"신다","cat":"어요","base":"신","red":"어요","answer":"신어요","note":""},{"word":"싫어하다","cat":"해요","base":"싫어","red":"해요","answer":"싫어해요","note":""},{"word":"씻다","cat":"어요","base":"씻","red":"어요","answer":"씻어요","note":""},{"word":"앉다","cat":"아요","base":"앉","red":"아요","answer":"앉아요","note":""},{"word":"알다","cat":"아요","base":"알","red":"아요","answer":"알아요","note":""},{"word":"알리다","cat":"어요","base":"알","red":"려요","answer":"알려요","note":""},{"word":"열다","cat":"어요","base":"열","red":"어요","answer":"열어요","note":""},{"word":"오다","cat":"아요","base":"","red":"와요","answer":"와요","note":""},{"word":"올라가다","cat":"아요","base":"올라가","red":"요","answer":"올라가요","note":""},{"word":"울다","cat":"어요","base":"울","red":"어요","answer":"울어요","note":""},{"word":"웃다","cat":"어요","base":"웃","red":"어요","answer":"웃어요","note":""},{"word":"일어나다","cat":"아요","base":"일어나","red":"요","answer":"일어나요","note":""},{"word":"읽다","cat":"어요","base":"읽","red":"어요","answer":"읽어요","note":""},{"word":"입다","cat":"어요","base":"입","red":"어요","answer":"입어요","note":""},{"word":"자다","cat":"아요","base":"자","red":"요","answer":"자요","note":""},{"word":"잘하다","cat":"해요","base":"잘","red":"해요","answer":"잘해요","note":""},{"word":"좋아하다","cat":"해요","base":"좋아","red":"해요","answer":"좋아해요","note":""},{"word":"주다","cat":"어요","base":"","red":"줘요","answer":"줘요","note":""},{"word":"지나다","cat":"아요","base":"지나","red":"요","answer":"지나요","note":""},{"word":"지내다","cat":"어요","base":"지내","red":"요","answer":"지내요","note":""},{"word":"찍다","cat":"어요","base":"찍","red":"어요","answer":"찍어요","note":""},{"word":"찾다","cat":"아요","base":"찾","red":"아요","answer":"찾아요","note":""},{"word":"찾아보다","cat":"아요","base":"찾아","red":"봐요","answer":"찾아봐요","note":""},{"word":"추다","cat":"어요","base":"","red":"춰요","answer":"춰요","note":""},{"word":"춤추다","cat":"어요","base":"춤","red":"춰요","answer":"춤춰요","note":""},{"word":"치다","cat":"어요","base":"","red":"쳐요","answer":"쳐요","note":""},{"word":"켜다","cat":"어요","base":"켜","red":"요","answer":"켜요","note":""},{"word":"타다","cat":"아요","base":"타","red":"요","answer":"타요","note":""},{"word":"팔다","cat":"아요","base":"팔","red":"아요","answer":"팔아요","note":""},{"word":"피우다","cat":"어요","base":"피","red":"워요","answer":"피워요","note":""},{"word":"하다","cat":"해요","base":"","red":"해요","answer":"해요","note":""}];
+const $=id=>document.getElementById(id);
+const categories=['아요','어요','해요'];
+const state={selected:new Set(VOCAB.map(v=>v.word)),cats:new Set(categories),order:'random',q:5,a:3,deck:[],i:0,shown:false,round:1,playing:false,sound:true,challengeTarget:0,challengeCount:0,credited:new Set(),celebrating:false,advanceAfterCelebration:false};
+let timer=null,ac=null,draft=null,celebrationTimer=null;
+function eligible(s){return VOCAB.filter(v=>s.cats.has(v.cat)&&s.selected.has(v.word))}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function build(increment=false){const prev=state.deck[state.i]?.word;state.deck=eligible(state);if(state.order==='random'){shuffle(state.deck);if(increment&&state.deck.length>1&&state.deck[0].word===prev)[state.deck[0],state.deck[1]]=[state.deck[1],state.deck[0]]}state.credited.clear();if(increment)state.round++;else{state.round=1;state.challengeCount=0}state.i=0;state.shown=false;render()}
+function render(){const item=state.deck[state.i],n=state.deck.length;
+ renderChallenge();
+ $('counter').innerHTML='<strong>'+(n?state.i+1:0)+'</strong> / '+n+' · '+state.round+'라운드';
+ $('progress').style.width=(n?((state.i+1)/n*100):0)+'%';
+ $('mode').textContent=state.cats.size===3?'동사 · 1급':'동사 · '+[...state.cats].map(c=>'-'+c).join(' / ');
+ $('word').replaceChildren();if(item){const w=document.createElement('span');w.textContent=item.word.slice(0,-1);const d=document.createElement('span');d.className='da';d.textContent='다';$('word').append(w,d)}else $('word').textContent='단어 없음';
+ document.querySelectorAll('.option').forEach(el=>{const correct=!!item&&state.shown&&el.dataset.cat===item.cat;el.classList.toggle('correct',correct);el.classList.toggle('dim',!!item&&state.shown&&!correct)});
+ $('answer').replaceChildren();$('answer').classList.toggle('placeholder',!state.shown||!item);
+ if(item&&state.shown){const stem=document.createElement('span');stem.textContent=item.base;const red=document.createElement('span');red.textContent=item.red;red.className='red';$('answer').append(stem,red)}else $('answer').textContent=item?'?':'—';
+ $('note').textContent=item&&state.shown?item.note:'';
+ $('advance').textContent=state.shown?'다음 문제 ›':'정답 확인';$('advance').classList.toggle('answered',state.shown);
+ $('prev').disabled=!item||(!state.shown&&state.i===0);$('advance').disabled=!item;$('skip').disabled=!item;
+ $('auto').textContent=state.playing?'Ⅱ 자동재생 정지':'▶ 자동재생';$('auto').classList.toggle('running',state.playing);
+ $('sound').textContent=state.sound?'🔊 효과음':'🔇 효과음';$('sound').classList.toggle('active',state.sound);
+}
+function beep(reveal){if(!state.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(reveal?665:480,t);if(reveal)o.frequency.exponentialRampToValueAtTime(795,t+.08);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.04,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.14)}catch(e){}}
+function renderChallenge(){
+ const active=state.challengeTarget>0;
+ $('challengeOff').hidden=!active;
+ $('challenge').textContent=active?state.challengeTarget+'개 문제 도전!':'N개 문제 도전!';
+ $('challenge').classList.toggle('active',active);
+ $('challengeProgress').hidden=!active;
+ $('challengeCount').textContent=active?'도전 '+state.challengeCount+' / '+state.challengeTarget:'';
+ $('challengeFill').style.width=active?(state.challengeCount/state.challengeTarget*100)+'%':'0%';
+}
+function validChallenge(){const raw=$('challengeInput').value.trim(),v=Number(raw);return /^\d+$/.test(raw)&&Number.isInteger(v)&&v>=1&&v<=VOCAB.length}
+function checkChallenge(){
+ const ok=validChallenge();$('challenge').disabled=!ok;$('challengeInput').setAttribute('aria-invalid',String(!ok));$('challengeInput').title=ok?'한 학생의 도전 문제 수':'1~75 사이의 정수를 입력하세요.';
+}
+function setChallenge(target){
+ if(state.celebrating)return;
+ stop();state.challengeTarget=target;state.challengeCount=0;state.credited.clear();
+ if($('challengeInput').blur)$('challengeInput').blur();if($('challenge').blur)$('challenge').blur();
+ checkChallenge();render();
+}
+function countChallenge(){
+ if(!state.challengeTarget||!state.deck.length||state.credited.has(state.i))return false;
+ state.credited.add(state.i);state.challengeCount++;renderChallenge();return state.challengeCount>=state.challengeTarget;
+}
+function beginCelebration(advanceAfter=false){
+ state.celebrating=true;state.advanceAfterCelebration=advanceAfter;clearTimeout(timer);timer=null;render();
+ // Allow the final answer to remain visible before the celebration.
+ if(advanceAfter)showCelebration();else celebrationTimer=setTimeout(showCelebration,850);
+}
+function celebrationSound(){
+ if(!state.sound)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});
+ [523.25,659.25,783.99,1046.5].forEach((freq,i)=>{
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.095;
+ o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.20);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}
+}
+function showCelebration(){
+ if(!state.celebrating)return;clearTimeout(celebrationTimer);clearTimeout(timer);timer=null;
+ $('celebrationSub').textContent=state.challengeTarget+'개 문제 완료!';
+ const holder=$('confetti');holder.replaceChildren();const colors=['#e54239','#f6ae29','#4aa580','#6a8bdc','#eb85a8'];
+ for(let i=0;i<44;i++){const dot=document.createElement('i');dot.className='confetti';const angle=(i/44)*Math.PI*2;const radius=18+Math.random()*40;dot.style.setProperty('--dx',(Math.cos(angle)*radius)+'vw');dot.style.setProperty('--dy',(Math.sin(angle)*radius)+'vh');dot.style.setProperty('--spin',((Math.random()*720)-360)+'deg');dot.style.setProperty('--delay',(Math.random()*.16)+'s');dot.style.setProperty('--confetti-color',colors[i%colors.length]);holder.append(dot)}
+ $('celebration').hidden=false;render();celebrationSound();
+ clearTimeout(celebrationTimer);celebrationTimer=setTimeout(finishCelebration,1800);
+}
+function finishCelebration(advanceNow=false){
+ if(!state.celebrating)return;
+ const move=state.advanceAfterCelebration||advanceNow;
+ clearTimeout(celebrationTimer);celebrationTimer=null;state.celebrating=false;state.advanceAfterCelebration=false;state.challengeCount=0;
+ $('celebration').hidden=true;if(move)moveNext();else render();if(state.playing)schedule();
+}
+function continueCelebration(){
+ if(!state.celebrating)return;
+ if($('celebration').hidden){state.advanceAfterCelebration=true;showCelebration()}else finishCelebration(true);
+}
+function stop(){clearTimeout(timer);timer=null;state.playing=false;render()}
+function schedule(){clearTimeout(timer);if(state.playing&&!state.celebrating)timer=setTimeout(()=>{forward(true);schedule()},1000*(state.shown?state.a:state.q))}
+function moveNext(){if(!state.deck.length)return;if(state.i===state.deck.length-1)build(true);else{state.i++;state.shown=false;render()}beep(false)}
+function next(){
+ if(state.celebrating){continueCelebration();return}
+ if(!state.deck.length)return;
+ // Count a manual next/skip as a completed prompt as well as an answer reveal.
+ if(countChallenge()){beginCelebration(true);return}
+ moveNext();
+}
+function forward(auto=false){
+ if(!state.deck.length)return;if(!auto&&state.playing)stop();
+ if(state.celebrating){continueCelebration();return}
+ if(state.shown){next();return}
+ state.shown=true;render();beep(true);
+ if(countChallenge())beginCelebration(false);
+}
+function prev(){if(state.celebrating)return;if(state.playing)stop();if(!state.deck.length)return;if(state.shown){state.shown=false;render()}else if(state.i>0){state.i--;state.shown=true;render()}beep(false)}
+function visible(){const q=$('search').value.trim();return VOCAB.filter(v=>draft.cats.has(v.cat)&&v.word.includes(q))}
+function settingsRender(){const f=$('filters');f.replaceChildren();for(const c of categories){const b=document.createElement('button');b.className='filter'+(draft.cats.has(c)?' active':'');b.textContent='-'+c+' ('+VOCAB.filter(v=>v.cat===c).length+')';b.setAttribute('aria-pressed',draft.cats.has(c));b.onclick=()=>{if(draft.cats.has(c))draft.cats.delete(c);else draft.cats.add(c);settingsRender()};f.append(b)}
+ const list=$('wordlist');list.replaceChildren();for(const v of visible()){const lab=document.createElement('label');lab.className='wordcheck';const check=document.createElement('input');check.type='checkbox';check.checked=draft.selected.has(v.word);check.addEventListener('change',()=>{if(check.checked)draft.selected.add(v.word);else draft.selected.delete(v.word);updateCount()});const span=document.createElement('span');span.textContent=v.word;const s=document.createElement('small');s.textContent=v.cat;lab.append(check,span,s);list.append(lab)}updateCount()
+}
+function updateCount(){const count=eligible(draft).length;$('selected').textContent=count+' / '+VOCAB.length+'개';$('warning').textContent=count?'':'출제할 단어를 한 개 이상 선택하세요.';$('apply').disabled=!count}
+function openSettings(){if(state.celebrating)return;stop();draft={selected:new Set(state.selected),cats:new Set(state.cats)};$('order').value=state.order;$('qtime').value=state.q;$('atime').value=state.a;$('search').value='';settingsRender();$('dialog').showModal()}
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}
+$('advance').onclick=()=>forward();$('prev').onclick=prev;$('skip').onclick=()=>{stop();next()};$('shuffle').onclick=()=>{if(state.celebrating)return;stop();state.order='random';build(false);beep(false)};$('auto').onclick=()=>{if(state.playing)stop();else if(state.deck.length){state.playing=true;render();schedule()}};
+$('challenge').onclick=()=>{if(validChallenge())setChallenge(Number($('challengeInput').value))};
+$('challengeInput').oninput=checkChallenge;
+$('challengeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(validChallenge())setChallenge(Number($('challengeInput').value))}});
+$('challengeOff').onclick=()=>{setChallenge(0);if($('challengeOff').blur)$('challengeOff').blur()};
+$('celebration').onclick=()=>{if(state.celebrating)finishCelebration(true)};
+$('sound').onclick=()=>{state.sound=!state.sound;render();if(state.sound)beep(false)};$('full').onclick=fullscreen;document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 종료':'⛶ 전체 화면'});
+$('settings').onclick=openSettings;$('choose').onclick=openSettings;$('close').onclick=()=>$('dialog').close();
+$('search').oninput=settingsRender;$('allvis').onclick=()=>{visible().forEach(v=>draft.selected.add(v.word));settingsRender()};$('nonevis').onclick=()=>{visible().forEach(v=>draft.selected.delete(v.word));settingsRender()};
+$('reset').onclick=()=>{draft.selected=new Set(VOCAB.map(v=>v.word));draft.cats=new Set(categories);$('order').value='random';$('qtime').value=5;$('atime').value=3;$('search').value='';settingsRender()};
+$('apply').onclick=()=>{if(!eligible(draft).length)return;state.selected=new Set(draft.selected);state.cats=new Set(draft.cats);state.order=$('order').value;state.q=Number($('qtime').value);state.a=Number($('atime').value);$('dialog').close();build(false)};
+document.addEventListener('keydown',e=>{if($('dialog').open||e.ctrlKey||e.altKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const k=e.key;const nextkeys=['ArrowRight','ArrowDown','PageDown',' ','Spacebar','Enter'];const backkeys=['ArrowLeft','ArrowUp','PageUp','Backspace'];if(nextkeys.includes(k)||backkeys.includes(k)){e.preventDefault();if(e.repeat)return;(nextkeys.includes(k)?forward:prev)()}else if(k.toLowerCase()==='f'){e.preventDefault();if(!e.repeat)fullscreen()}});
+build();checkChallenge();
+</script>
+</body>
+</html>
