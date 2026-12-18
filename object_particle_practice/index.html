@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>을/를 말하기 연습 · 한국어 1A 4-1</title>
+<style>
+:root{--bg:#f5f4f0;--paper:#fff;--ink:#18242e;--muted:#67737b;--line:#e0e3df;--teal:#146b63;--teal-light:#e5f3ee;--red:#d62036;--shadow:0 12px 45px #24332b0c;font-family: "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;height:100%}body{overflow:hidden}button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #36a297;outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}.shell{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);max-width:1600px;margin:auto;padding:clamp(12px,2.4vw,32px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex:none}.brand{display:flex;gap:12px;align-items:center}.brandmark{height:42px;width:42px;border-radius:13px;background:var(--teal);color:white;display:grid;place-items:center;font-weight:850;font-size:19px;letter-spacing:-.06em}.title h1{font-size:clamp(19px,2.1vw,28px);letter-spacing:-.06em;margin:0;line-height:1.12}.title p{margin:5px 0 0;font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.01em}
+.progress-info{text-align:right;min-width:138px}.progress-info strong{font-size:clamp(16px,1.7vw,22px);font-variant-numeric:tabular-nums;white-space:nowrap}.progress-info span{font-weight:550;color:var(--muted);font-size:13px}.meter{height:5px;margin-top:7px;background:#dfe6e1;border-radius:99px;overflow:hidden}.meter div{height:100%;background:var(--teal);border-radius:99px;transition:width .25s}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;flex:none}.group{display:flex;align-items:center;gap:7px}.modes{display:flex;background:#e9ebe6;border-radius:12px;padding:4px;gap:4px}.mode{border:0;border-radius:9px;background:transparent;font-size:clamp(12px,1.25vw,16px);padding:9px clamp(10px,1.3vw,20px);color:#56635d;font-weight:700;white-space:nowrap}.mode[aria-pressed=true]{background:var(--paper);color:var(--teal);box-shadow:0 1px 5px #263c2d15}.tool{height:42px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:680;white-space:nowrap}.tool:hover,.navbtn:hover{background:#f0f7f4}.tool[aria-pressed=true]{background:var(--teal-light);border-color:#b9ddd2;color:var(--teal)}.switch{width:28px;height:16px;border-radius:20px;background:#b9c1c0;position:relative;flex:none}.switch:after{content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:white;transition:transform .15s}.tool[aria-pressed=true] .switch{background:var(--teal)}.tool[aria-pressed=true] .switch:after{transform:translateX(12px)}
+.stage{position:relative;flex:1;min-height:0;border-radius:clamp(16px,2vw,27px);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);padding:clamp(15px,3vw,45px);display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:auto;gap:clamp(12px,2.2vh,26px)}
+.stage>*{flex-shrink:0}.student{font-size:clamp(28px,4.3vw,63px);font-weight:840;color:var(--teal);letter-spacing:-.055em;margin:0;text-align:center;line-height:1.13}.question{font-size:clamp(34px,6.1vw,91px);font-weight:850;letter-spacing:-.072em;line-height:1.19;text-align:center;margin:0;word-break:keep-all;text-wrap:balance}.target{color:var(--red)}.task{font-size:clamp(17px,2.3vw,31px);font-weight:630;color:var(--muted);margin:0;text-align:center;letter-spacing:-.04em;line-height:1.4}.task .target{font-weight:800}.hints{width:min(100%,1050px);display:flex;flex-direction:column;gap:9px;margin-top:clamp(0px,1.2vh,12px)}.hint-label{font-size:clamp(12px,1.25vw,16px);color:var(--muted);font-weight:700;text-align:center}.hint-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.3vw,17px)}.hint-word{min-width:0;min-height:clamp(57px,9vh,100px);display:flex;align-items:center;justify-content:center;border:2px solid #e2ebe5;background:#f5f9f6;border-radius:clamp(12px,1.7vw,20px);font-size:clamp(20px,3.3vw,47px);font-weight:760;letter-spacing:-.055em;text-align:center;padding:9px 5px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2}.example{width:min(100%,1050px);border-top:1px solid var(--line);padding-top:clamp(8px,1.4vh,16px);text-align:center;display:flex;flex-direction:column;gap:5px}.example p{margin:0;font-size:clamp(23px,3.2vw,46px);font-weight:740;letter-spacing:-.055em;line-height:1.35;word-break:keep-all;text-wrap:balance}.example small{font-size:13px;color:var(--muted);font-weight:660}.stage[hidden],.hints[hidden],.example[hidden]{display:none!important}.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}.status{font-size:12px;color:var(--muted);line-height:1.55;min-width:0}.status strong{color:var(--ink);font-weight:690}.actions{display:flex;gap:8px;align-items:center;flex:none}.navbtn{border:1px solid var(--line);background:var(--paper);font-size:15px;font-weight:730;padding:12px 18px;border-radius:12px;white-space:nowrap}.next{background:var(--teal);border-color:var(--teal);color:white;min-width:150px;display:flex;justify-content:center;align-items:center;gap:10px}.next:hover{background:#0e5c54}.kbd{display:inline-block;font-size:11px;border:1px solid #d6dbd7;border-radius:4px;padding:1px 4px;margin-right:2px;background:#fafbf9;color:#596666}.next .kbd{color:#e5f3ee;background:#ffffff18;border-color:#ffffff42}.icon{font-size:17px;line-height:1}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+dialog{max-width:min(90vw,450px);width:100%;padding:26px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 80px #0002;color:var(--ink)}dialog::backdrop{background:#17282066}dialog h2{margin:0 0 12px;font-size:24px;letter-spacing:-.045em}dialog p{color:var(--muted);line-height:1.6}dialog .actions{justify-content:flex-end}
+@media(max-width:760px){.shell{gap:9px;padding:12px}.brandmark{display:none}.toolbar{gap:7px}.modes{flex:1}.mode{flex:1;padding:8px 9px}.tool{height:36px;font-size:12px;padding:0 10px}.group.controls{justify-content:space-between;flex:1}.stage{padding:18px 12px;gap:15px}.student{font-size:clamp(29px,6vw,54px)}.question{font-size:clamp(32px,8.6vw,75px)}.task{font-size:clamp(17px,4vw,27px)}.hint-word{font-size:clamp(19px,5.2vw,39px)}.bottom{gap:6px}.status{font-size:10px}.navbtn{padding:11px 12px;font-size:13px}.next{min-width:105px}.tool .keylabel,.status .keyboard{display:none}.progress-info{min-width:105px}.example p{font-size:clamp(23px,5vw,36px)}}
+@media(max-height:660px) and (min-width:761px){.shell{padding:12px 20px;gap:8px}.brandmark{width:34px;height:34px;font-size:15px}.title p{margin:2px 0 0}.tool{height:36px}.mode{padding:7px 15px}.stage{gap:9px;padding:12px 20px}.student{font-size:clamp(23px,3.5vw,43px)}.question{font-size:clamp(32px,5.3vw,65px)}.task{font-size:21px}.hint-word{font-size:27px;min-height:45px}.hint-label{font-size:12px}.hints{gap:6px;margin:0}.example{padding-top:6px}.example p{font-size:28px}.navbtn{padding:9px 14px}}
+@media(max-height:480px){body{overflow:auto}.shell{min-height:480px;height:auto;max-height:none}.stage{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+<header class="top">
+  <div class="brand"><div class="brandmark" aria-hidden="true">을/를</div><div class="title"><h1>을/를 말하기 연습</h1><p>한국어 1A · 4-1 일상생활</p></div></div>
+  <div class="progress-info"><strong id="progressText">1라운드 (1/14)</strong><div class="meter" role="progressbar" aria-label="라운드 진행" aria-valuemin="0" aria-valuemax="14" aria-valuenow="1"><div id="progressBar"></div></div></div>
+</header>
+<section class="toolbar" aria-label="수업 설정">
+  <div class="modes" role="group" aria-label="목적어 연습 모드">
+    <button class="mode" type="button" data-mode="single" aria-pressed="true">을/를</button>
+    <button class="mode" type="button" data-mode="hago" aria-pressed="false">하고</button>
+    <button class="mode" type="button" data-mode="wagwa" aria-pressed="false">와/과</button>
+    <button class="mode" type="button" data-mode="mixed" aria-pressed="false">섞어서</button>
+  </div>
+  <div class="group controls">
+    <button class="tool" type="button" id="hintToggle" aria-pressed="false" title="H: 힌트 켜기/끄기"><span class="switch" aria-hidden="true"></span>힌트</button>
+    <button class="tool" type="button" id="exampleToggle" aria-pressed="false" title="A: 답변 예시 표시/숨기기">답변 예시</button>
+    <button class="tool" type="button" id="fullscreen" title="F: 전체 화면"><span class="icon" aria-hidden="true">⛶</span><span>전체 화면</span></button>
+    <button class="tool" type="button" id="reset" title="라운드 초기화" aria-label="라운드 초기화"><span class="icon" aria-hidden="true">↻</span></button>
+  </div>
+</section>
+<main class="stage" id="stage" aria-live="polite">
+  <p class="student" id="student"></p>
+  <h2 class="question" id="question"></h2>
+  <p class="task" id="task"></p>
+  <section class="hints" id="hints" hidden aria-label="명사 힌트"><div class="hint-label" id="hintLabel">힌트 · 명사 3개</div><div class="hint-grid" id="hintGrid"></div></section>
+  <section class="example" id="example" hidden aria-label="답변 예시"><small>답변 예시 (다른 답도 가능해요)</small><p id="exampleText"></p></section>
+</main>
+<footer class="bottom">
+  <div class="status"><strong id="number">문제 1</strong> · 한 라운드에 14명<br class="keyboard"><span class="keyboard"><span class="kbd">→</span><span class="kbd">PgDn</span> 다음 · <span class="kbd">←</span> 이전 · <span class="kbd">H</span> 힌트 · <span class="kbd">A</span> 예시 · <span class="kbd">F</span> 전체 화면</span></div>
+  <div class="actions"><button class="navbtn" type="button" id="previous">← 이전</button><button class="navbtn next" type="button" id="next">다음 문제 <span aria-hidden="true">→</span></button></div>
+</footer>
+</div>
+<dialog id="resetDialog"><h2>처음부터 시작할까요?</h2><p>발표 순서와 문제를 새로 뽑고 1라운드부터 시작합니다. 현재 연습 모드와 힌트 설정은 유지됩니다.</p><div class="actions"><button class="navbtn" type="button" id="cancelReset">취소</button><button class="navbtn next" type="button" id="confirmReset">다시 시작</button></div></dialog>
+<script>
+"use strict";
+const students=["파르한","바야르","린","히유","바오 쭉","타오","민","타낭","유엔","다슈","토야","오가나","가르탐","텡기스"];
+// 12.11, 12.14, 12.16, 12.18 수업 자료에서 확인한 명사 및 자연스러운 동사 결합.
+const verbs=[
+ {base:"보다",form:"봐요",nouns:["책","텔레비전","휴대폰","컴퓨터","노트북","한국어 책"]},
+ {base:"좋아하다",form:"좋아해요",nouns:["빵","샌드위치","케이크","사과","딸기","수박","커피","주스","우유","차","김치","피자","가수","한국어","과일"]},
+ {base:"사다",form:"사요",nouns:["빵","사과","딸기","수박","커피","우유","샌드위치","케이크","가방","공책","휴대폰","책","지우개","볼펜","필통","연필","시계","우산","옷","컴퓨터","의자","책상","주스"]},
+ {base:"먹다",form:"먹어요",nouns:["빵","샌드위치","케이크","사과","딸기","수박","밥","피자","김치","바나나","오렌지","키위"]},
+ {base:"만나다",form:"만나요",person:true,nouns:["친구","선생님","룸메이트","학생","한국 친구","의사","대학생"]},
+ {base:"읽다",form:"읽어요",nouns:["책","한국어 책","단어","이름","문장"]},
+ {base:"공부하다",form:"공부해요",nouns:["한국어","영어","중국어","베트남어","몽골어","러시아어","문법","단어","발음"]},
+ {base:"배우다",form:"배워요",nouns:["한국어","영어","중국어","베트남어","몽골어","러시아어","문법","단어","발음"]}
+];
+const $=id=>document.getElementById(id);
+const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function hasBatchim(noun){const ch=[...noun.trim()].at(-1);const code=ch?.codePointAt(0)??0;return code>=0xAC00&&code<=0xD7A3&&(code-0xAC00)%28!==0;}
+function objectParticle(noun){return hasBatchim(noun)?"을":"를"}
+function andParticle(noun,mode){return mode==="hago"?"하고":hasBatchim(noun)?"과":"와"}
+function balancedHints(verb){const a=shuffle(verb.nouns),ends=a.filter(hasBatchim),noEnds=a.filter(x=>!hasBatchim(x));if(ends.length&&noEnds.length){const first=[ends[0],noEnds[0]];return shuffle([...first,a.find(x=>!first.includes(x))]);}return a.slice(0,3)}
+let studentQueue=[],verbQueue=[],history=[],index=0,mode="single",hintOn=false,exampleOn=false;
+let lastStudent=null,lastVerb=null;
+function nextFromQueue(kind){const isStudent=kind==="student";let q=isStudent?studentQueue:verbQueue;const last=isStudent?lastStudent:lastVerb;if(!q.length){q=shuffle(isStudent?students:verbs);if(q.length>1&&q[0]===last)[q[0],q[1]]=[q[1],q[0]];if(isStudent)studentQueue=q;else verbQueue=q;}const x=q.shift();if(isStudent)lastStudent=x;else lastVerb=x;return x;}
+function createQuestion(){const student=nextFromQueue("student"),verb=nextFromQueue("verb");return {student,verb,hints:balancedHints(verb),mixed:Math.random()<.5?"hago":"wagwa"};}
+function current(){return history[index]}
+function activeMode(){return mode==="mixed"?current().mixed:mode;}
+function targetSpan(word){const el=document.createElement("span");el.className="target";el.textContent=word;return el;}
+function render(){const q=current(),m=activeMode(),n=index+1,r=Math.floor(index/students.length)+1,step=index%students.length+1;
+ $("student").textContent=q.student+" 씨,";
+ $("question").replaceChildren(document.createTextNode(q.verb.person?"누구":"뭐"),targetSpan("를"),document.createTextNode(" "+q.verb.form+"?"));
+ const task=$("task");task.replaceChildren();
+ if(m==="single"){task.append(document.createTextNode("명사 + "),targetSpan("을/를"),document.createTextNode(" · 문장으로 말해요."));}
+ else {task.append(document.createTextNode(q.verb.person?"두 사람 이상을 말해요. ":"두 가지 이상을 말해요. "),targetSpan(m==="hago"?"하고":"와/과"),document.createTextNode(" + "),targetSpan("을/를"));}
+ $("hintToggle").setAttribute("aria-pressed",String(hintOn));$("hints").hidden=!hintOn;
+ $("hintLabel").textContent=m==="single"?"힌트 · 명사 3개":"힌트 · 2개 이상 골라 말해요";
+ $("hintGrid").replaceChildren(...q.hints.map(word=>{const el=document.createElement("div");el.className="hint-word";el.textContent=word;return el;}));
+ $("exampleToggle").setAttribute("aria-pressed",String(exampleOn));$("example").hidden=!exampleOn;
+ const ex=$("exampleText");ex.replaceChildren(document.createTextNode("저는 "));
+ if(m==="single"){ex.append(document.createTextNode(q.hints[0]),targetSpan(objectParticle(q.hints[0])));}
+ else {ex.append(document.createTextNode(q.hints[0]),targetSpan(andParticle(q.hints[0],m)),document.createTextNode(" "+q.hints[1]),targetSpan(objectParticle(q.hints[1])));}
+ ex.append(document.createTextNode(" "+q.verb.form+"."));
+ $("progressText").textContent=r+"라운드 ("+step+"/"+students.length+")";
+ $("progressBar").style.width=100*step/students.length+"%";document.querySelector(".meter").setAttribute("aria-valuenow",step);
+ $("number").textContent="문제 "+n;$("previous").disabled=index===0;
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+}
+function resetQuestions(){studentQueue=[];verbQueue=[];lastStudent=null;lastVerb=null;history=[createQuestion()];index=0;exampleOn=false;render();}
+function goNext(){if(index===history.length-1)history.push(createQuestion());index++;exampleOn=false;render();}
+function goPrev(){if(index===0)return;index--;exampleOn=false;render();}
+function toggleHint(){hintOn=!hintOn;render();}
+function toggleExample(){exampleOn=!exampleOn;render();}
+function setMode(m){mode=m;exampleOn=false;render();}
+async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){alert("이 브라우저에서는 전체 화면 버튼을 사용할 수 없습니다. 브라우저의 전체 화면 단축키를 사용하세요.");}}
+function syncFullscreen(){$("fullscreen").lastElementChild.textContent=document.fullscreenElement?"전체 화면 종료":"전체 화면";}
+document.addEventListener("fullscreenchange",syncFullscreen);
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("next").addEventListener("click",goNext);$("previous").addEventListener("click",goPrev);
+$("hintToggle").addEventListener("click",toggleHint);$("exampleToggle").addEventListener("click",toggleExample);$("fullscreen").addEventListener("click",fullscreen);
+$("reset").addEventListener("click",()=>$("resetDialog").showModal());$("cancelReset").addEventListener("click",()=>$("resetDialog").close());$("confirmReset").addEventListener("click",()=>{$("resetDialog").close();resetQuestions();});
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$("resetDialog").open||e.repeat)return;
+ const key=e.key.toLowerCase();
+ if(["arrowright","arrowdown","pagedown"," ","enter","next"].includes(key)){
+  e.preventDefault();goNext();
+ }else if(["arrowleft","arrowup","pageup","backspace","prior"].includes(key)){
+  e.preventDefault();goPrev();
+ }else if(key==="h"){e.preventDefault();toggleHint();}
+ else if(key==="a"){e.preventDefault();toggleExample();}
+ else if(key==="f"){e.preventDefault();fullscreen();}
+ else if(["1","2","3","4"].includes(key)){e.preventDefault();setMode(["single","hago","wagwa","mixed"][Number(key)-1]);}
+});
+resetQuestions();
+</script>
+</body>
+</html>
