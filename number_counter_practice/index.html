@@ -151,6 +151,47 @@ html,body{height:100%;overflow:hidden}
  .tab{padding:7px 3px;}
  .number.number-price,.presenting .number.number-price{font-size:clamp(44px,11.5vw,67px);}
 }
+
+/* A single compact student-selection strip, visible in both normal and presentation mode. */
+.app{grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.app.presenting{grid-template-rows:auto auto minmax(0,1fr) auto}
+.student-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:46px;padding:4px 12px;border:1px solid #dce5f3;border-radius:14px;background:#fff;box-shadow:0 2px 8px #17345b0a}
+.student-left{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0;white-space:nowrap}
+.student-caption{font-size:clamp(12px,1.15vw,16px);font-weight:750;letter-spacing:-.02em;color:#68788f;flex:none}
+.student-name{font-size:clamp(23px,2.1vw,33px);font-weight:850;letter-spacing:-.045em;line-height:1.15;color:#244d9f;overflow:hidden;text-overflow:ellipsis}
+.student-name.empty{color:#78869a;font-size:clamp(17px,1.5vw,23px)}
+.student-remaining{color:#7a899c;font-size:13px;font-weight:700;flex:none}
+.student-actions{display:flex;align-items:center;gap:5px;flex:none}
+.student-btn{border:1px solid #d9e2ef;background:#f6f8fc;color:#415473;border-radius:9px;font-family:inherit;min-height:33px;padding:5px 11px;font-size:clamp(12px,1.05vw,15px);font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer}
+.student-btn:hover{background:#e9effa;border-color:#a6b9dc}
+.student-btn.draw{background:#2851a3;color:#fff;border-color:#2851a3}
+.student-btn.draw:hover{background:#1d438f}
+.student-btn.auto[aria-pressed="true"]{background:#e0f0e7;border-color:#bddccc;color:#1e7954}
+.roster-dialog{width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:none;border-radius:18px;background:white;color:var(--ink);padding:22px;box-shadow:0 15px 65px #142b5660;font-family:inherit}
+.roster-dialog::backdrop{background:#172d5266;backdrop-filter:blur(2px)}
+.roster-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.roster-head h2{margin:0;font-size:24px;font-weight:850;letter-spacing:-.04em}
+.roster-close{font-size:26px;line-height:1;border:none;border-radius:8px;background:#edf1f8;color:#415473;width:36px;height:36px;cursor:pointer}
+.roster-dialog p{margin:9px 0 14px;color:#5b6d85;font-size:14px;line-height:1.5}
+.roster-dialog textarea{box-sizing:border-box;resize:vertical;width:100%;padding:12px;border:1px solid #c8d5e8;border-radius:10px;font:inherit;font-size:17px;line-height:1.5;min-height:110px}
+.roster-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+#rosterCount{font-weight:700;color:#68788f;font-size:14px}
+.roster-foot .student-btn{min-height:40px;padding:8px 18px;font-size:16px}
+.presenting .student-strip{min-height:45px}
+@media(max-width:600px){
+ .app{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+ .app.presenting{grid-template-rows:auto auto minmax(0,1fr) auto}
+ .student-strip{min-height:37px;padding:3px 6px;gap:4px;border-radius:10px}
+ .student-left{gap:4px}
+ .student-caption{font-size:10px}
+ .student-name{font-size:clamp(16px,4.7vw,23px)}
+ .student-name.empty{font-size:12px}
+ .student-remaining{display:none}
+ .student-actions{gap:3px}
+ .student-btn{min-height:28px;padding:3px 6px;font-size:11px}
+ .roster-dialog{padding:16px}
+}
+@media(max-height:600px) and (min-width:601px){.student-strip{min-height:36px;padding:2px 10px}.student-name{font-size:23px}.student-btn{min-height:27px;padding:3px 8px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -162,6 +203,18 @@ html,body{height:100%;overflow:hidden}
     <button id="fullscreen" class="icon-btn" type="button" title="수업 화면 (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg><span class="lbl" id="fullLabel">수업 화면</span></button>
   </div>
 </header>
+<section class="student-strip" id="studentStrip" aria-label="발표 학생 선택">
+  <div class="student-left">
+    <span class="student-caption">발표 학생</span>
+    <strong id="studentName" class="student-name empty" aria-live="polite">명단을 입력하세요</strong>
+    <span id="studentRemaining" class="student-remaining" aria-label="남은 학생 수"></span>
+  </div>
+  <div class="student-actions">
+    <button class="student-btn draw" id="studentDraw" type="button" title="학생 뽑기 (S)">학생 뽑기</button>
+    <button class="student-btn auto" id="studentAuto" type="button" aria-pressed="true" title="다음 문제마다 자동으로 학생 배정">자동 ON</button>
+    <button class="student-btn" id="studentEdit" type="button" title="발표 학생 명단 편집">명단</button>
+  </div>
+</section>
 <nav class="tabs" role="tablist" aria-label="연습 유형">
   <button class="tab" type="button" role="tab" aria-selected="true" data-mode="sino">일 · 이 · 삼</button>
   <button class="tab" type="button" role="tab" aria-selected="false" data-mode="native">하나 · 둘 · 셋</button>
@@ -203,6 +256,12 @@ html,body{height:100%;overflow:hidden}
 </div>
 <div class="footer"><span>프레젠터 <kbd>→</kbd> <kbd>PgDn</kbd> 정답 → 다음 문제</span><span><kbd>←</kbd> <kbd>PgUp</kbd> 이전 단계</span><span><kbd>Space</kbd> 진행</span><span>수업 화면 <kbd>F</kbd></span></div>
 </main>
+<dialog class="roster-dialog" id="rosterDialog" aria-labelledby="rosterTitle">
+  <div class="roster-head"><h2 id="rosterTitle">발표 학생 명단</h2><button id="rosterClose" type="button" class="roster-close" aria-label="닫기">×</button></div>
+  <p id="rosterHelp">학생 이름을 쉼표 또는 줄바꿈으로 구분해 입력하세요. 명단은 이 브라우저에만 저장됩니다.</p>
+  <textarea id="rosterText" rows="8" maxlength="4000" aria-label="학생 명단" aria-describedby="rosterHelp" placeholder="학생 이름 1, 학생 이름 2, 학생 이름 3"></textarea>
+  <div class="roster-foot"><span id="rosterCount" aria-live="polite"></span><button class="student-btn draw" id="rosterSave" type="button">명단 저장</button></div>
+</dialog>
 <div id="toast" class="hidden" aria-hidden="true"><div class="message">좋아요!<small id="toastText"></small></div></div>
 <script>
 "use strict";
@@ -237,6 +296,65 @@ const objects=[
 ];
 let mode="sino", history=[], index=-1, soundOn=true, hintOn=false, challengeTarget=0, challengeDone=0, toastTimer=null, audioContext=null, presenting=false;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// Only browser-local storage is used; student names are never embedded in the public page.
+const rosterKey="koreanEducation.5-2.roster.v1";
+const autoKey="koreanEducation.5-2.rosterAuto.v1";
+function getLocal(key,fallback){
+ try{const value=localStorage.getItem(key);return value===null?fallback:value;}catch(e){return fallback;}
+}
+function putLocal(key,value){try{localStorage.setItem(key,value);}catch(e){}}
+function parseRoster(text){
+ return [...new Set(String(text).split(/[,，;；\n\r\t]+/).map(s=>s.trim()).filter(Boolean))].slice(0,100);
+}
+let studentNames=parseRoster(getLocal(rosterKey,"")),studentBag=[],lastStudent="";
+let autoStudent=getLocal(autoKey,"1")!=="0";
+function drawStudent(){
+ if(!studentNames.length)return "";
+ if(!studentBag.length){
+   studentBag=studentNames.slice();
+   for(let i=studentBag.length-1;i>0;i--){const j=rand(0,i);[studentBag[i],studentBag[j]]=[studentBag[j],studentBag[i]];}
+   if(studentBag.length>1&&studentBag.at(-1)===lastStudent){
+    const first=studentBag[0];studentBag[0]=studentBag.at(-1);studentBag[studentBag.length-1]=first;
+   }
+ }
+ const name=studentBag.pop();lastStudent=name;return name;
+}
+function renderStudent(q){
+ const name=q?.student||"";
+ $("studentName").textContent=name||(!studentNames.length?"명단을 입력하세요":"학생을 뽑아 주세요");
+ $("studentName").classList.toggle("empty",!name);
+ $("studentName").setAttribute("title",name);
+ $("studentRemaining").textContent=studentNames.length?"남은 "+studentBag.length+"/"+studentNames.length:"";
+ $("studentAuto").textContent=autoStudent?"자동 ON":"자동 OFF";
+ $("studentAuto").setAttribute("aria-pressed",String(autoStudent));
+}
+function openRoster(){
+ $("rosterText").value=studentNames.join("\n");
+ $("rosterCount").textContent=studentNames.length+"명";
+ const dialog=$("rosterDialog");
+ if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
+function hideRoster(){
+ const dialog=$("rosterDialog");
+ if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");
+}
+function saveRoster(){
+ const parsed=parseRoster($("rosterText").value);
+ const unchanged=parsed.length===studentNames.length&&parsed.every((s,i)=>s===studentNames[i]);
+ if(!unchanged){
+  studentNames=parsed;studentBag=[];lastStudent="";
+  putLocal(rosterKey,studentNames.join("\n"));
+  for(const q of history)if(!studentNames.includes(q.student))q.student="";
+  if(current())current().student=drawStudent();
+ }else if(current()&&!current().student&&studentNames.length)current().student=drawStudent();
+ hideRoster();
+ renderStudent(current());
+}
+function manualStudent(){
+ if(!studentNames.length){openRoster();return;}
+ if(current())current().student=drawStudent();
+ renderStudent(current());play("next");
+}
 function bounds(){
  if(mode==="sino"||mode==="price"){
   const isPrice=mode==="price";
@@ -256,6 +374,7 @@ function makeQuestion(previous){
   q={n:rand(a,b),object:mode==="counter"?choices[rand(0,choices.length-1)]:null,revealed:false,counted:false};
   if(!previous||q.n!==previous.n||(q.object&&q.object.id!==previous.object?.id))break;
  }
+ q.student=autoStudent?drawStudent():(previous?.student||current()?.student||"");
  return q;
 }
 function current(){return history[index];}
@@ -348,6 +467,7 @@ function render(){
  const progress="문제 "+(index+1);
  $("progress").textContent=challengeTarget?progress+" · 도전 "+challengeDone+"/"+challengeTarget:progress;
  $("presentStatus").textContent=$("progress").textContent;
+ renderStudent(q);
 }
 function play(kind){
  if(!soundOn)return;
@@ -426,11 +546,21 @@ function backStep(){
  if(q.revealed){q.revealed=false;render();}
  else if(index>0){index--;current().revealed=true;render();}
 }
+$("studentDraw").addEventListener("click",manualStudent);
+$("studentEdit").addEventListener("click",openRoster);
+$("studentAuto").addEventListener("click",()=>{
+ autoStudent=!autoStudent;putLocal(autoKey,autoStudent?"1":"0");
+ if(autoStudent&&current()&&!current().student&&studentNames.length)current().student=drawStudent();
+ renderStudent(current());
+});
+$("rosterText").addEventListener("input",()=>{$("rosterCount").textContent=parseRoster($("rosterText").value).length+"명";});
+$("rosterSave").addEventListener("click",saveRoster);
+$("rosterClose").addEventListener("click",hideRoster);
 $("reveal").addEventListener("click",reveal);
 $("next").addEventListener("click",next);
 $("prev").addEventListener("click",prev);
 document.addEventListener("keydown",e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if($("rosterDialog").open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName))return;
  const key=e.key;
  if(key==="Escape"&&presenting&&!document.fullscreenElement){e.preventDefault();setPresenting(false);return;}
  // Common clickers emit PageUp/PageDown; forward traverses question -> answer -> next question.
@@ -441,6 +571,7 @@ document.addEventListener("keydown",e=>{
   if(e.target.tagName==="SELECT"&&["ArrowLeft","ArrowUp"].includes(key))return;
   e.preventDefault();backStep();
  }else if(key.toLowerCase()==="f"){e.preventDefault();full();}
+ else if(key.toLowerCase()==="s"){e.preventDefault();manualStudent();}
 });
 document.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{if(e.detail>0)b.blur();}));
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>s.blur()));
