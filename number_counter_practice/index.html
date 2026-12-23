@@ -24,7 +24,7 @@ h1{font-size:clamp(24px,2.5vw,38px);letter-spacing:-.055em;line-height:1.2;margi
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-size:clamp(13px,1.15vw,16px);color:var(--ink);white-space:nowrap}
 .icon-btn:hover{background:var(--soft)}
 .icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;background:#e3e9f3;padding:7px;border-radius:17px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;background:#e3e9f3;padding:7px;border-radius:17px}
 .tab{border:0;border-radius:12px;color:var(--muted);background:transparent;text-align:center;padding:clamp(9px,1.3vh,14px) 5px;font-size:clamp(15px,1.55vw,23px);font-weight:800;line-height:1.35;letter-spacing:-.035em}
 .tab[aria-selected=true]{background:var(--paper);box-shadow:0 3px 12px #142b5720;color:var(--blue)}
 .tab:hover:not([aria-selected=true]){background:#ffffff80}
@@ -142,6 +142,15 @@ html,body{height:100%;overflow:hidden}
   .presenting .number,.presenting .number.long{font-size:clamp(70px,13vw,155px)}
 }
 
+
+/* The fourth mode shows a price rather than a bare numeral. */
+.number.number-price{font-size:clamp(54px,10.4vw,164px);letter-spacing:-.065em;}
+.presenting .number.number-price{font-size:clamp(56px,12.5vw,205px);}
+@media(max-width:600px){
+ .tabs{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .tab{padding:7px 3px;}
+ .number.number-price,.presenting .number.number-price{font-size:clamp(44px,11.5vw,67px);}
+}
 </style>
 </head>
 <body>
@@ -157,11 +166,15 @@ html,body{height:100%;overflow:hidden}
   <button class="tab" type="button" role="tab" aria-selected="true" data-mode="sino">일 · 이 · 삼</button>
   <button class="tab" type="button" role="tab" aria-selected="false" data-mode="native">하나 · 둘 · 셋</button>
   <button class="tab" type="button" role="tab" aria-selected="false" data-mode="counter">개 · 병 · 잔 · 그릇</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-mode="price">가격 읽기 (원)</button>
 </nav>
 <div class="toolbar">
   <div class="filters">
     <div class="select-wrap" id="sinoFilter"><label for="sinoRange">숫자 범위</label><select id="sinoRange" aria-label="숫자 범위">
       <option value="all">1~99,999</option><option value="1">1~9</option><option value="2">10~99</option><option value="3">100~999</option><option value="4">1,000~9,999</option><option value="5">10,000~99,999</option>
+    </select></div>
+    <div class="select-wrap hidden" id="priceFilter"><label for="priceRange">가격 범위</label><select id="priceRange" aria-label="가격 범위">
+      <option value="all">1~999,999원</option><option value="1">1~9원</option><option value="2">10~99원</option><option value="3">100~999원</option><option value="4">1,000~9,999원</option><option value="5">10,000~99,999원</option><option value="6">100,000~999,999원</option>
     </select></div>
     <div class="select-wrap hidden" id="nativeFilter"><label for="nativeRange">숫자 범위</label><select id="nativeRange" aria-label="숫자 범위"><option value="all">1~19</option><option value="small">1~9</option><option value="large">10~19</option></select></div>
     <div class="select-wrap hidden" id="objectFilter"><label for="objectType">그림</label><select id="objectType" aria-label="그림 종류"><option value="all">모든 그림</option><option value="fruit">과일 (개)</option><option value="apple">사과 (개)</option><option value="watermelon">수박 (개)</option><option value="pineapple">파인애플 (개)</option><option value="cola">콜라 (병)</option><option value="coffee">커피 (잔)</option><option value="bibimbap">비빔밥 (그릇)</option></select></div>
@@ -202,9 +215,9 @@ function underMan(n){
  return out;
 }
 function sino(n){
- if(!Number.isInteger(n)||n<1||n>99999)throw new RangeError("1~99999");
+ if(!Number.isInteger(n)||n<1||n>999999)throw new RangeError("1~999999");
  const hi=Math.floor(n/10000),lo=n%10000;
- return [hi?(hi===1?"":digits[hi])+"만":"",lo?underMan(lo):""].filter(Boolean).join(" ");
+ return [hi?(hi===1?"":underMan(hi))+"만":"",lo?underMan(lo):""].filter(Boolean).join(" ");
 }
 const nativeBase=["","하나","둘","셋","넷","다섯","여섯","일곱","여덟","아홉"];
 const boundBase=["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"];
@@ -225,9 +238,10 @@ const objects=[
 let mode="sino", history=[], index=-1, soundOn=true, hintOn=false, challengeTarget=0, challengeDone=0, toastTimer=null, audioContext=null, presenting=false;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function bounds(){
- if(mode==="sino"){
-  const v=$("sinoRange").value;
-  if(v==="all")return [1,99999];
+ if(mode==="sino"||mode==="price"){
+  const isPrice=mode==="price";
+  const v=$(isPrice?"priceRange":"sinoRange").value;
+  if(v==="all")return [1,isPrice?999999:99999];
   const d=+v;return [10**(d-1),10**d-1];
  }
  const v=$("nativeRange").value;
@@ -249,10 +263,11 @@ function resetQuestions(){history=[makeQuestion(null)];index=0;challengeDone=0;r
 function updateMode(){
  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.mode===mode)));
  $("sinoFilter").classList.toggle("hidden",mode!=="sino");
- $("nativeFilter").classList.toggle("hidden",mode==="sino");
+ $("nativeFilter").classList.toggle("hidden",mode!=="native"&&mode!=="counter");
+ $("priceFilter").classList.toggle("hidden",mode!=="price");
  $("objectFilter").classList.toggle("hidden",mode!=="counter");
  $("hintButton").classList.toggle("hidden",mode!=="counter");
- $("instruction").innerHTML=mode==="sino"?'숫자를 <em>한국어로</em> 읽어요.':mode==="native"?'숫자를 <em>하나, 둘, 셋</em>으로 읽어요.':'그림을 보고 <em>몇 개, 몇 병, 몇 잔, 몇 그릇인지</em> 말해요.';
+ $("instruction").innerHTML=mode==="price"?'얼마예요? <em>가격을 읽어요.</em>':mode==="sino"?'숫자를 <em>한국어로</em> 읽어요.':mode==="native"?'숫자를 <em>하나, 둘, 셋</em>으로 읽어요.':'그림을 보고 <em>몇 개, 몇 병, 몇 잔, 몇 그릇인지</em> 말해요.';
 }
 function bestGrid(n,w,h,ratio=1){
   // Choose the largest native-aspect-ratio images; prefer 5/10 per row on ties.
@@ -286,7 +301,8 @@ function render(){
  $("number").classList.toggle("hidden",mode==="counter");
  $("pictures").classList.toggle("hidden",mode!=="counter");
  $("wordHint").classList.toggle("hidden",mode!=="counter"||!hintOn);
- $("number").textContent=q.n.toLocaleString("en-US");
+ $("number").textContent=q.n.toLocaleString("en-US")+(mode==="price"?"원":"");
+ $("number").classList.toggle("number-price",mode==="price");
  $("number").classList.toggle("number-native",mode==="native");
  $("number").classList.toggle("long",q.n>=10000);
  $("pictures").replaceChildren();
@@ -310,8 +326,8 @@ function render(){
  $("answer").replaceChildren();
  $("answer").classList.remove("long");
  if(q.revealed){
-  if(mode==="sino"){
-   const a=sino(q.n);$("answer").textContent=a;
+  if(mode==="sino"||mode==="price"){
+   const a=sino(q.n)+(mode==="price"?" 원":"");$("answer").textContent=a;
    $("answer").classList.toggle("long",a.length>=10);
   }else if(mode==="native"){
    $("answer").textContent=native(q.n);
@@ -371,7 +387,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
  if(mode===t.dataset.mode)return;
  mode=t.dataset.mode;updateMode();resetQuestions();
 }));
-["sinoRange","nativeRange","objectType"].forEach(id=>$(id).addEventListener("change",resetQuestions));
+["sinoRange","nativeRange","objectType","priceRange"].forEach(id=>$(id).addEventListener("change",resetQuestions));
 $("challenge").addEventListener("change",()=>{challengeTarget=+$("challenge").value;resetQuestions();});
 $("hintButton").addEventListener("click",()=>{hintOn=!hintOn;$("hintButton").textContent=hintOn?"단어 힌트 켜짐":"단어 힌트 꺼짐";$("hintButton").setAttribute("aria-pressed",String(hintOn));render();});
 $("sound").addEventListener("click",()=>{
