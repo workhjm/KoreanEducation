@@ -32,7 +32,8 @@ h1{font-size:clamp(23px,2.2vw,34px);margin:0;letter-spacing:-1.5px;font-weight:8
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .student-group{display:flex;align-items:center;gap:9px;min-width:0}
 .student-name{display:flex;align-items:center;justify-content:center;padding:5px 24px;background:white;border:1.5px solid #b8cbed;border-radius:11px;font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--blue-dark);min-width:148px;min-height:56px;letter-spacing:-1px;box-shadow:var(--shadow);text-align:center;line-height:1.15}
-.student-group.off .student-name,.student-group.off #nextStudent{display:none}
+.student-group.off #nextStudent{display:none}
+.student-group.off .student-name{font-size:clamp(20px,2.4vw,32px);color:var(--green);background:#f0fdf4;border-color:#b6dfc9}
 .student-buttons,.exercise-actions,.challenge-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .exercise-actions{justify-content:flex-end}
 .challenge-controls{color:var(--muted);font-size:14px}
@@ -129,7 +130,7 @@ dialog::backdrop{background:#17243b66}
 <section class="toolbar" aria-label="발표 학생 및 연습 조작">
   <div class="student-group" id="studentGroup">
     <div class="student-name" id="studentName" aria-live="polite">—</div>
-    <div class="student-buttons"><button id="nextStudent">학생 변경</button><button id="studentToggle" aria-pressed="true" title="학생 이름 표시 여부">학생 표시</button></div>
+    <div class="student-buttons"><button id="nextStudent">학생 변경</button><button id="studentToggle" aria-pressed="true" title="개별 발표와 전체 대답 전환">개별 발표 끄기</button></div>
   </div>
   <div class="exercise-actions">
     <div class="challenge-controls"><label for="challengeN">도전</label><input id="challengeN" type="number" min="1" max="100" value="10" inputmode="numeric" aria-label="도전 문제 수"><button id="challengeStart">시작</button><span id="challengeCount" class="challenge-count" hidden></span></div>
@@ -232,11 +233,12 @@ function eligible(offset){
 function pickToday(offset,old){
   const choices=eligible(offset);return randomOf(choices.filter(d=>!same(d,old)));
 }
-function chooseStudent(){state.student=draw('student',STUDENTS,state.student);renderStudent()}
+function chooseStudent(){if(!state.showStudent)return;state.student=draw('student',STUDENTS,state.student);renderStudent()}
 function renderStudent(){
-  $('studentName').textContent=state.student||'—';
+  $('studentName').textContent=state.showStudent?(state.student||'—'):'다 같이 대답해요!';
   $('studentGroup').classList.toggle('off',!state.showStudent);
-  $('studentToggle').setAttribute('aria-pressed',String(state.showStudent));$('studentToggle').textContent=state.showStudent?'학생 숨기기':'학생 표시';
+  $('studentToggle').setAttribute('aria-pressed',String(state.showStudent));$('studentToggle').textContent=state.showStudent?'개별 발표 끄기':'개별 발표 켜기';
+  $('autoStudentCheck').disabled=!state.showStudent;
 }
 function setOffset(offset){
   state.offset=Math.max(MIN,Math.min(MAX,offset));state.today=pickToday(state.offset,state.today);state.relative=null;state.revealed=false;state.question=null;
@@ -402,7 +404,7 @@ for(const [rel,label] of REL){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('nextStudent').addEventListener('click',chooseStudent);
-$('studentToggle').addEventListener('click',()=>{state.showStudent=!state.showStudent;renderStudent()});
+$('studentToggle').addEventListener('click',()=>{state.showStudent=!state.showStudent;if(state.showStudent)chooseStudent();else renderStudent()});
 $('prevMonth').addEventListener('click',()=>setOffset(state.offset-1));
 $('nextMonth').addEventListener('click',()=>setOffset(state.offset+1));
 $('currentMonth').addEventListener('click',()=>setOffset(0));
