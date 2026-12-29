@@ -1,645 +1,194 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>지금 몇 시예요? — Time Challenge</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fa">
+<title>7-1. 지금 몇 시예요? | 시간 읽기</title>
 <style>
-:root{
-  --bg:#f7f7fb;
-  --card:#ffffff;
-  --text:#17181c;
-  --muted:#70737c;
-  --line:#e5e7ee;
-  --accent:#ff6b4a;
-  --accent-2:#6c63ff;
-  --success:#1f9d66;
-  --shadow:0 16px 50px rgba(22,24,35,.10);
-  --radius:24px;
-}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;color:var(--text);background:linear-gradient(180deg,#fbfbfe 0%,#f2f3f8 100%)}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px clamp(16px,2.5vw,28px);gap:14px;flex:0 0 auto
-}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}
-.brand-badge{
-  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),#ff9e67);color:white;box-shadow:0 8px 20px rgba(255,107,74,.25)
-}
-.brand small{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.02em;margin-top:2px}
-.top-actions{display:flex;gap:8px}
-.icon-btn{
-  border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;color:#3a3c43;
-  box-shadow:0 4px 14px rgba(0,0,0,.04)
-}
-.main{
-  width:min(1200px,100%);margin:0 auto;padding:0 clamp(14px,2.5vw,24px) 14px;
-  display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;flex:1;min-height:0;overflow:hidden
-}
-.stage{
-  position:relative;min-height:0;height:100%;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);
-  border:1px solid rgba(255,255,255,.9);border-radius:32px;box-shadow:var(--shadow);
-  overflow:hidden;display:flex;flex-direction:column
-}
-.stage::before{
-  content:"";position:absolute;inset:0;background:
-  radial-gradient(circle at 15% 20%,rgba(108,99,255,.08),transparent 28%),
-  radial-gradient(circle at 85% 80%,rgba(255,107,74,.09),transparent 24%);
-  pointer-events:none
-}
-.stage-head{position:relative;padding:18px 24px 8px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto}
-.prompt{font-weight:900;font-size:clamp(28px,4vw,48px);letter-spacing:-.05em}
-.round{font-weight:800;color:var(--muted);font-size:14px;background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:999px}
-.timer-wrap{position:relative;padding:0 24px;flex:0 0 auto}
-.timer-line{height:10px;background:#eceef4;border-radius:999px;overflow:hidden}
-.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .08s linear}
-.timer-meta{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
-.timer-text{font-weight:900;font-size:clamp(30px,4vw,54px);letter-spacing:-.04em}
-.timer-hint{font-size:15px;color:var(--muted);font-weight:800}
-.clock-zone{
-  position:relative;flex:1;display:grid;place-items:center;padding:10px 18px 6px;min-height:0;overflow:hidden
-}
-.clock-card{
-  width:min(680px,94%);height:100%;max-height:500px;display:grid;place-items:center;position:relative
-}
-.digital{
-  font-variant-numeric:tabular-nums;
-  font-weight:900;font-size:clamp(110px,19vw,220px);letter-spacing:-.08em;line-height:1;
-  color:#15161a;text-shadow:0 8px 24px rgba(0,0,0,.06)
-}
-.analog{
-  width:min(430px,56vh,76vw);aspect-ratio:1;border-radius:50%;background:#fff;border:10px solid #18191d;
-  position:relative;box-shadow:0 18px 45px rgba(0,0,0,.10), inset 0 0 0 2px #f2f3f7
-}
-.analog .center{position:absolute;width:20px;height:20px;border-radius:50%;background:#17181c;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5}
-.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:999px;z-index:3}
-.hour-hand{width:10px;height:28%;background:#17181c;margin-left:-5px}
-.minute-hand{width:7px;height:38%;background:var(--accent);margin-left:-3.5px}
-.tick{position:absolute;left:50%;top:50%;width:2px;height:44%;transform-origin:50% 0}
-.tick::after{content:"";display:block;width:2px;height:12px;background:#b8bac2;border-radius:999px}
-.tick.major::after{height:19px;width:4px;background:#202126}
-.num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(18px,2.2vw,26px)}
-.answer-panel{
-  position:relative;margin:2px 20px 12px;padding:12px 18px;border-radius:18px;background:#f8f9fc;border:1px solid var(--line);
-  min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;flex:0 0 auto
-}
-.answer-text{font-size:clamp(24px,3.2vw,38px);font-weight:900;line-height:1.45;letter-spacing:-.03em}
-.answer-hidden{color:var(--muted);font-weight:800}
-.action-row{
-  position:relative;display:flex;gap:8px;justify-content:center;padding:0 20px 16px;flex-wrap:wrap;flex:0 0 auto
-}
-.primary{
-  border:0;border-radius:16px;padding:13px 20px;font-weight:900;font-size:16px;color:#fff;
-  background:linear-gradient(135deg,var(--accent),#ff895e);box-shadow:0 10px 24px rgba(255,107,74,.28)
-}
-.secondary{
-  border:1px solid var(--line);border-radius:16px;padding:12px 17px;font-weight:900;font-size:15px;background:#fff;color:#26272c
-}
-.panel{
-  background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.94);
-  border-radius:24px;box-shadow:var(--shadow);padding:16px 18px;height:100%;min-height:0;overflow:auto;position:relative
-}
-.panel h2{margin:0 0 4px;font-size:19px;letter-spacing:-.04em}
-.panel .desc{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.4}
-.group{padding:10px 0;border-top:1px solid var(--line)}
-.group:first-of-type{border-top:0;padding-top:4px}
-.label{font-size:13px;font-weight:900;margin-bottom:9px;color:#4d5058}
-.segment{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.segment.two{grid-template-columns:repeat(2,1fr)}
-.segment.four{grid-template-columns:repeat(4,1fr)}
-.seg-btn{
-  border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 6px;font-size:12px;font-weight:800;color:#555861
-}
-.seg-btn.active{background:#23252b;color:#fff;border-color:#23252b}
-.row{display:flex;gap:8px;align-items:center}
-select,input[type=number]{
-  width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 10px;font-weight:800;color:#333
-}
-.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.switch{position:relative;width:48px;height:28px;flex:0 0 auto}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:#d8dbe4;border-radius:999px;transition:.2s}
-.slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:.2s}
-.switch input:checked + .slider{background:var(--accent-2)}
-.switch input:checked + .slider:before{transform:translateX(20px)}
-.small{font-size:12px;color:var(--muted);line-height:1.45}
-kbd{background:#f0f1f5;border:1px solid #d8dae2;border-bottom-width:2px;border-radius:6px;padding:2px 6px;font-size:11px}
-.flash{animation:flash .26s ease}
-@keyframes flash{0%{transform:scale(.98);opacity:.65}100%{transform:scale(1);opacity:1}}
-.timeup .timer-text{color:var(--accent)}
-.timeup .clock-card{animation:shake .25s linear 2}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-@media (max-width:900px){
-  html,body{overflow:auto}
-  .app{height:auto;min-height:100vh;overflow:visible}
-  .main{grid-template-columns:1fr;overflow:visible;padding-bottom:18px}
-  .panel{position:relative;height:auto;overflow:visible}
-  .stage{min-height:620px;height:auto}
-}
-@media (max-width:560px){
-  .topbar{padding:14px 14px}
-  .brand small{display:none}
-  .main{padding:0 10px 18px}
-  .stage,.panel{border-radius:22px}
-  .stage-head{padding:20px 18px 8px}
-  .timer-wrap{padding:0 18px}
-  .answer-panel{margin:4px 14px 16px}
-  .action-row{padding:0 14px 20px}
-  .panel{padding:18px}
-  .digital{font-size:clamp(82px,26vw,150px)}
-}
-.fullscreen .panel,.fullscreen .topbar{display:none}
-.fullscreen .main{display:block;width:100%;padding:0}
-.fullscreen .stage{min-height:100vh;border-radius:0;box-shadow:none}
-
-@media (min-width:901px) and (max-height:760px){
-  .topbar{padding-top:8px;padding-bottom:8px}
-  .brand-badge{width:36px;height:36px;border-radius:12px}
-  .prompt{font-size:clamp(24px,3vw,38px)}
-  .timer-text{font-size:clamp(26px,3.2vw,42px)}
-  .clock-zone{padding-top:4px;padding-bottom:2px}
-  .analog{width:min(280px,42vh,62vw)}
-  .digital{font-size:clamp(82px,14vw,150px)}
-  .answer-panel{min-height:56px;padding:8px 14px;margin-bottom:8px}
-  .answer-text{font-size:clamp(20px,2.6vw,30px)}
-  .action-row{padding-bottom:10px}
-  .group{padding:7px 0}
-  .panel{padding-top:12px;padding-bottom:12px}
-}
-
-
-.settings-toggle{
-  position:absolute;right:14px;top:14px;z-index:20;
-  border:1px solid var(--line);background:#fff;color:#333;
-  border-radius:14px;padding:10px 12px;font-weight:900;
-  box-shadow:0 6px 18px rgba(0,0,0,.08)
-}
-.main{position:relative}
-.main.panel-collapsed{grid-template-columns:minmax(0,1fr);gap:0}
-.main.panel-collapsed .panel{display:none}
-.main.panel-collapsed .clock-card{width:min(820px,96%);max-height:560px}
-.main.panel-collapsed .analog{width:min(500px,62vh,82vw)}
-.main.panel-collapsed .digital{font-size:clamp(130px,22vw,270px)}
-@media (max-width:900px){
-  .settings-toggle{position:fixed;right:14px;top:72px}
-}
-
+:root{color-scheme:light;--bg:#f5f6fa;--paper:#fff;--ink:#18233c;--muted:#64748b;--line:#e2e6ef;--indigo:#354bc8;--indigo-dark:#293aa0;--coral:#dc5546;--green:#17815e;--shadow:0 10px 30px #24365a0b;--r:22px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-weight:700}button,select,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);padding:10px 14px;white-space:nowrap;touch-action:manipulation}button:hover:not(:disabled){background:#edf0fb}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}button.primary:hover:not(:disabled){background:var(--indigo-dark)}button[aria-pressed=true]{background:#e9edff;border-color:#b5c0ff;color:var(--indigo-dark)}[hidden]{display:none!important}
+.app{height:100vh;height:100dvh;min-height:0;max-width:1800px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px;flex-shrink:0}.brand{display:flex;align-items:center;gap:10px;min-width:0}.unit{background:#e8ecff;color:var(--indigo);padding:7px 10px;border-radius:10px;font-size:clamp(12px,1.4vw,17px);flex-shrink:0}.brand h1{font-size:clamp(17px,2.2vw,29px);line-height:1.2;margin:0;white-space:nowrap}.top-actions{display:flex;align-items:center;gap:6px}.top-actions button{font-size:clamp(12px,1.3vw,16px);padding:9px 12px}.top-actions .icon{font-size:18px;line-height:1}
+.stage{flex:1;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(6px,1.3vh,14px);padding:clamp(12px,2.25vh,24px) clamp(12px,3vw,44px)}
+.stage-head{grid-row:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:0}.prompt{font-size:clamp(20px,3vw,38px);line-height:1.16;letter-spacing:-.035em;margin:0}.progress{display:flex;align-items:center;gap:7px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;font-size:clamp(12px,1.3vw,17px)}.round{color:var(--muted);font-weight:800}.challenge{padding:5px 9px;border-radius:8px;background:#e9f7ef;color:var(--green);font-variant-numeric:tabular-nums}
+.timer{grid-row:2;display:flex;align-items:center;gap:10px;min-height:30px}.track{flex:1;height:10px;border-radius:99px;background:#e9edf4;overflow:hidden}.fill{height:100%;width:100%;background:var(--indigo);border-radius:99px;transition:width .06s linear,background .12s}.timer[data-alert=true] .fill{background:var(--coral)}.timer[data-alert=true] .time-left{color:var(--coral)}.time-left{font-variant-numeric:tabular-nums;font-size:clamp(18px,2.5vw,29px);min-width:74px;text-align:right;color:var(--indigo);font-weight:900}.timer button{font-size:13px;padding:6px 10px}
+.clock-zone{grid-row:3;min-height:0;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden}.digital{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;letter-spacing:-.06em;font-weight:850;color:#18233c;line-height:1;white-space:nowrap;font-size:100px}.digital .colon{color:var(--coral);margin:0 .025em;transform:translateY(-.06em)}.dial{display:block;max-width:100%;max-height:100%}
+.answer{grid-row:4;min-height:clamp(78px,13vh,134px);border-radius:16px;background:#f5f7ff;border:1px solid #e2e7fc;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;line-height:1.24;letter-spacing:-.035em;gap:4px;flex-direction:column;align-self:stretch;font-size:clamp(23px,3.8vw,48px);font-weight:850}.answer.is-hidden{background:#f7f8fa;border:1px dashed #d9dde9;color:#6b7689;font-size:clamp(17px,2vw,25px);letter-spacing:-.02em;font-weight:650}.answer .target{color:var(--indigo-dark)}.answer .ending{color:var(--ink)}.answer .row-answer{white-space:normal}
+.actions{grid-row:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr) minmax(0,1fr);gap:8px;min-width:0}.actions button{font-size:clamp(15px,2.15vw,26px);font-weight:800;padding:clamp(10px,1.65vh,17px) 8px;line-height:1.2;min-width:0}.actions .secondary{color:#46536b}.actions .primary{box-shadow:0 3px 0 #243697}
+.overlay{position:fixed;inset:0;background:#15223a77;z-index:10;display:grid;place-items:center;padding:14px;backdrop-filter:blur(3px)}.settings{background:var(--paper);border-radius:20px;box-shadow:0 20px 65px #17213c33;width:min(740px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;overflow:hidden}.settings-head,.settings-foot{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;gap:10px}.settings-head{border-bottom:1px solid var(--line)}.settings-head h2{margin:0;font-size:23px}.settings-foot{border-top:1px solid var(--line)}.settings-foot button.primary{min-width:110px}.settings-content{padding:16px 22px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}.setting{min-width:0}.setting.wide{grid-column:1/-1}.label{display:block;font-size:15px;font-weight:850;margin-bottom:8px}.segments{display:flex;gap:4px;background:#f0f2f7;border-radius:12px;padding:4px}.segments button{flex:1;padding:9px 6px;font-size:14px;border:1px solid transparent;background:transparent;min-width:0}.segments button[aria-pressed=true]{background:white;color:var(--indigo-dark);border-color:#d4dcff;box-shadow:0 2px 5px #26398014}.line-input{display:flex;align-items:center;gap:10px}select,input[type=number]{border:1px solid #d9dfeb;background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 10px;min-width:0;width:100%}.checks{display:grid;gap:10px}.check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:750}.check input{width:20px;height:20px;accent-color:var(--indigo);margin:0;flex-shrink:0}.help{font-size:13px;color:var(--muted);font-weight:500;line-height:1.45;margin:7px 0 0}.settings hr{border:0;border-top:1px solid var(--line);grid-column:1/-1;width:100%;margin:0}.celebration{z-index:20;background:#17233cbb}.celebration-card{width:min(480px,95%);padding:34px 24px;text-align:center;background:#fff;border-radius:24px;box-shadow:0 16px 60px #12213c50;animation:pop .35s cubic-bezier(.2,.8,.2,1)}.celebration-card h2{font-size:clamp(52px,10vw,92px);color:var(--green);margin:0;letter-spacing:-.07em}.celebration-card p{font-size:clamp(19px,3vw,27px);margin:8px 0 24px;color:#42536a}.celebration-card button{font-size:19px;padding:12px 35px}@keyframes pop{from{transform:scale(.85);opacity:.2}to{transform:scale(1);opacity:1}}
+@media(max-width:650px){.app{padding:8px;gap:7px}.topbar{gap:5px}.brand{gap:6px}.unit{padding:6px;font-size:12px}.brand h1{font-size:18px}.top-actions{gap:4px}.top-actions button{padding:7px 8px;font-size:12px}.top-actions .word{display:none}.stage{border-radius:15px;padding:11px 10px;gap:8px}.prompt{font-size:23px}.progress{font-size:12px;gap:4px}.challenge{padding:4px 6px}.answer{min-height:90px;font-size:clamp(24px,6.8vw,36px)}.actions button{font-size:16px;padding:13px 4px}.settings-content{grid-template-columns:1fr;gap:15px;padding:14px}.settings-head,.settings-foot{padding:12px 14px}.settings-head h2{font-size:21px}}
+@media(max-height:540px) and (min-width:651px){.app{padding:6px 12px;gap:5px}.topbar{min-height:35px}.top-actions button{padding:6px 10px}.stage{gap:5px;padding:9px 20px}.prompt{font-size:22px}.timer{min-height:23px}.answer{min-height:63px;font-size:clamp(21px,3.3vw,34px);padding:3px 6px;gap:0}.answer.is-hidden{font-size:17px}.actions button{padding:8px;font-size:18px}.track{height:7px}}
+@media(max-height:480px) and (max-width:650px){.app{height:auto;min-height:100dvh}.clock-zone{min-height:180px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-badge">⏰</div>
-      <div>지금 몇 시예요?<small>TIME CHALLENGE · 초급 한국어 시간 읽기</small></div>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="soundBtn" title="효과음">🔊</button>
-      <button class="icon-btn" id="fullscreenBtn" title="전체화면">⛶</button>
-    </div>
-  </div>
-
-  <main class="main">
-    <button class="settings-toggle" id="settingsToggle" aria-expanded="true">⚙ 설정 접기</button>
-    <section class="stage" id="stage">
-      <div class="stage-head">
-        <div class="prompt">빨리 읽어 주세요!</div>
-        <div class="round" id="roundLabel">문제 1</div>
-      </div>
-
-      <div class="timer-wrap">
-        <div class="timer-line"><div class="timer-fill" id="timerFill"></div></div>
-        <div class="timer-meta">
-          <div class="timer-text" id="timerText">5.0</div>
-          <div class="timer-hint" id="timerHint">제한 시간</div>
-        </div>
-      </div>
-
-      <div class="clock-zone">
-        <div class="clock-card" id="clockCard"></div>
-      </div>
-
-      <div class="answer-panel">
-        <div id="answerBox" class="answer-hidden">정답을 확인해 보세요.</div>
-      </div>
-
-      <div class="action-row">
-        <button class="primary" id="nextBtn">다음 시간 ▶</button>
-        <button class="secondary" id="answerBtn">정답 보기</button>
-        <button class="secondary" id="restartBtn">↻ 다시 시작</button>
-      </div>
-    </section>
-
-    <aside class="panel">
-      <h2>수업 설정</h2>
-      <p class="desc">설정은 문제를 바꿀 때 바로 적용됩니다.</p>
-
-      <div class="group">
-        <div class="label">시계 표시</div>
-        <div class="segment" id="modeSegment">
-          <button class="seg-btn" data-mode="analog">아날로그</button>
-          <button class="seg-btn active" data-mode="digital">디지털</button>
-          <button class="seg-btn" data-mode="random">랜덤</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="label">아날로그 시계 난이도</div>
-        <div class="segment two" id="analogLevelSegment">
-          <button class="seg-btn active" data-level="easy">쉬움 · 1–12</button>
-          <button class="seg-btn" data-level="hard">어려움 · 12·3·6·9</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="label">제한 시간</div>
-        <div class="segment four" id="timerSegment">
-          <button class="seg-btn" data-time="3">3초</button>
-          <button class="seg-btn" data-time="5">5초</button>
-          <button class="seg-btn" data-time="10">10초</button>
-          <button class="seg-btn active" data-time="0">없음</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="label">분 생성 간격</div>
-        <select id="minuteStep">
-          <option value="1">모든 분 (1분 단위)</option>
-          <option value="5" selected>5분 단위</option>
-          <option value="10">10분 단위</option>
-          <option value="15">15분 단위</option>
-          <option value="30">30분 단위</option>
-          <option value="60">정각만</option>
-        </select>
-      </div>
-
-      <div class="group">
-        <div class="label">시간 범위</div>
-        <div class="row">
-          <select id="hourMin"></select>
-          <span style="font-weight:900">~</span>
-          <select id="hourMax"></select>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="switch-row">
-          <div>
-            <div class="label" style="margin:0 0 3px">자동 다음 문제</div>
-            <div class="small">타이머 종료 후 자동으로 다음 시간을 표시합니다.</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="autoNext">
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="switch-row">
-          <div>
-            <div class="label" style="margin:0 0 3px">정답 자동 표시</div>
-            <div class="small">시간 종료 후 정답을 보여 줍니다.</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="autoAnswer">
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="small">
-          단축키: <kbd>Space</kbd> 다음 문제 · <kbd>A</kbd> 정답 · <kbd>F</kbd> 전체화면
-        </div>
-      </div>
-    </aside>
-  </main>
+<header class="topbar">
+  <div class="brand"><span class="unit">7-1</span><h1>지금 몇 시예요?</h1></div>
+  <nav class="top-actions" aria-label="수업 조작">
+    <button id="soundBtn" type="button" title="효과음 켜기/끄기" aria-label="효과음 끄기" aria-pressed="true"><span class="icon" id="soundIcon">🔊</span><span class="word"> 소리</span></button>
+    <button id="fullscreenBtn" type="button" title="전체화면 (F)" aria-label="전체화면"><span class="icon" id="fullIcon">⛶</span><span class="word" id="fullWord"> 전체화면</span></button>
+    <button id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false">⚙ 설정</button>
+  </nav>
+</header>
+<main class="stage" aria-label="시간 읽기 연습">
+  <div class="stage-head"><h2 class="prompt">빨리 읽어요!</h2><div class="progress"><span class="challenge" id="challengeLabel" hidden></span><span class="round" id="roundLabel">문제 1</span></div></div>
+  <div class="timer" id="timer" hidden><div class="track" role="progressbar" aria-label="남은 시간" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill" id="timerFill"></div></div><span class="time-left" id="timerText">5.0초</span><button type="button" id="pauseBtn">일시정지</button></div>
+  <div class="clock-zone" id="clockZone"><div class="digital" id="digital" role="img" aria-label="디지털 시계"><span id="digitalHour"></span><span class="colon">:</span><span id="digitalMinute"></span></div><canvas class="dial" id="dial" role="img" aria-label="아날로그 시계" hidden></canvas></div>
+  <div class="answer is-hidden" id="answer" aria-live="polite">시간을 한국어로 읽어요.</div>
+  <div class="actions"><button type="button" class="secondary" id="prevBtn" title="이전 단계 (왼쪽 화살표)">‹ 이전</button><button type="button" class="primary" id="stepBtn">정답 보기</button><button type="button" class="secondary" id="skipBtn" title="정답을 보지 않고 다음 문제">건너뛰기 ›</button></div>
+</main>
 </div>
-
+<div class="overlay" id="settingsOverlay" hidden>
+  <section class="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+    <div class="settings-head"><h2 id="settingsTitle">수업 설정</h2><button id="closeSettings" type="button" aria-label="설정 닫기">✕</button></div>
+    <div class="settings-content">
+      <div class="setting"><span class="label">시계 표시</span><div class="segments" id="modeChoices"><button data-value="digital">디지털</button><button data-value="analog">아날로그</button><button data-value="random">랜덤</button></div></div>
+      <div class="setting"><span class="label">아날로그 난이도</span><div class="segments" id="levelChoices"><button data-value="easy">쉬움 (1–12)</button><button data-value="hard">어려움 (12·3·6·9)</button></div></div>
+      <div class="setting"><label class="label" for="hourMin">시간 범위</label><div class="line-input"><select id="hourMin" aria-label="시작 시각"></select><span>~</span><select id="hourMax" aria-label="끝 시각"></select></div></div>
+      <div class="setting"><label class="label" for="minuteStep">분 생성 간격</label><select id="minuteStep"><option value="1">1분 단위</option><option value="5">5분 단위</option><option value="10">10분 단위</option><option value="15">15분 단위</option><option value="30">30분 단위</option><option value="60">정각만</option></select></div>
+      <hr>
+      <div class="setting wide"><span class="label">제한 시간</span><div class="segments" id="timerChoices"><button data-value="0">없음</button><button data-value="3">3초</button><button data-value="5">5초</button><button data-value="10">10초</button></div></div>
+      <div class="setting"><span class="label">시간 종료 후</span><div class="checks"><label class="check"><input type="checkbox" id="autoAnswer"> 정답 자동 표시</label><label class="check"><input type="checkbox" id="autoNext"> 다음 문제 자동 진행</label></div><p class="help">두 기능을 함께 켜면 정답을 보여 준 뒤 다음 문제로 이동합니다.</p></div>
+      <div class="setting"><label class="label" for="answerSeconds">자동 정답 표시 시간</label><select id="answerSeconds"><option value="2">2초</option><option value="3">3초</option><option value="5">5초</option><option value="10">10초</option></select></div>
+      <hr>
+      <div class="setting"><label class="check"><input type="checkbox" id="challengeOn"> 문제 도전</label><div class="line-input" style="margin-top:9px"><input id="challengeN" type="number" min="1" max="144" value="10" aria-label="도전 문제 수"><span style="white-space:nowrap">개</span></div><p class="help" id="poolHelp"></p><p class="help">정답을 확인하고 다음으로 이동한 문제만 집계합니다.</p></div>
+      <div class="setting"><span class="label">수업 단축키</span><p class="help">→ / 스페이스 / Enter : 정답 보기·다음 문제<br>← : 이전 단계　 A : 정답 보기<br>F : 전체화면　 P : 타이머 일시정지</p></div>
+    </div>
+    <div class="settings-foot"><button id="restartBtn" type="button">↻ 다시 시작</button><button class="primary" id="applySettings" type="button">적용하고 닫기</button></div>
+  </section>
+</div>
+<div class="overlay celebration" id="celebration" hidden>
+  <section class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="cheerTitle"><h2 id="cheerTitle">좋아요!</h2><p id="cheerText">10문제 읽기 완료!</p><button class="primary" type="button" id="continueBtn">계속하기</button></section>
+</div>
 <script>
-const $ = (s)=>document.querySelector(s);
-const $$ = (s)=>[...document.querySelectorAll(s)];
-
-const state = {
-  mode:'digital',
-  timer:0,
-  sound:true,
-  hour:7,
-  minute:30,
-  round:1,
-  interval:null,
-  autoTimeout:null,
-  tickInterval:null,
-  tickFlip:false,
-  startedAt:0,
-  running:false,
-  answerShown:false,
-  displayMode:'digital',
-  analogLevel:'easy'
-};
-
-const koreanHours = ['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한'];
-const ones = ['', '일','이','삼','사','오','육','칠','팔','구'];
-const tens = ['', '십','이십','삼십','사십','오십'];
-
-function sino(n){
-  if(n===0) return '영';
-  const t=Math.floor(n/10), o=n%10;
-  return `${tens[t]}${ones[o]}`;
+'use strict';
+const $=id=>document.getElementById(id);
+const defaults={mode:'digital',level:'easy',timer:0,step:5,min:1,max:12,autoAnswer:false,autoNext:false,answerSeconds:3,challenge:false,n:10};
+let cfg={...defaults},draft=null,deck=[],history=[],cursor=0,lastKey=null,serial=0,shown=false,completed=new Set(),challengeTotal=0;
+let phase='idle',deadline=0,remaining=0,totalMs=0,paused=false,lastTick=-1,modalSuspended=false,wasPaused=false,sound=true,ctx=null;
+const koreanHours=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
+const sino=['','일','이','삼','사','오','육','칠','팔','구'];
+function minuteText(m){return (m>=10?(m>=20?sino[Math.floor(m/10)]:'')+'십':'')+sino[m%10]}
+function answers(h,m){let hour=koreanHours[h]+' 시';return m===0?[[hour,'예요.']]:m===30?[[hour+' 삼십 분','이에요.'],[hour+' 반','이에요.']]:[[hour+' '+minuteText(m)+' 분','이에요.']]}
+function poolSize(c){return (c.max-c.min+1)*Math.ceil(60/c.step)}
+function shuffled(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){let all=[];for(let h=cfg.min;h<=cfg.max;h++)for(let m=0;m<60;m+=cfg.step)all.push({h,m,key:h+':'+m});deck=shuffled(all);if(deck.length>1&&deck[0].key===lastKey){let j=1+Math.floor(Math.random()*(deck.length-1));[deck[0],deck[j]]=[deck[j],deck[0]]}}
+function newProblem(){if(!deck.length)buildDeck();let p=deck.shift();lastKey=p.key;const mode=cfg.mode==='random'?(Math.random()<.5?'digital':'analog'):cfg.mode;return {...p,mode,id:++serial}}
+function item(){return history[cursor]}
+function resetSession(){stopClock();deck=[];history=[];lastKey=null;cursor=0;completed.clear();challengeTotal=0;shown=false;history.push(newProblem());render();startReading()}
+function render(){
+  const p=item();
+  $('roundLabel').textContent='문제 '+(cursor+1);
+  $('challengeLabel').hidden=!cfg.challenge;
+  $('challengeLabel').textContent=cfg.challenge?(challengeTotal%cfg.n)+' / '+cfg.n+' 도전':'';
+  $('digital').hidden=p.mode!=='digital';$('dial').hidden=p.mode!=='analog';
+  $('digitalHour').textContent=p.h;$('digitalMinute').textContent=String(p.m).padStart(2,'0');
+  $('digital').setAttribute('aria-label',p.h+'시 '+p.m+'분 디지털 시계');
+  $('dial').setAttribute('aria-label',p.h+'시 '+p.m+'분 아날로그 시계');
+  const box=$('answer');box.classList.toggle('is-hidden',!shown);box.replaceChildren();
+  if(shown){for(const [target,ending] of answers(p.h,p.m)){const row=document.createElement('div');row.className='row-answer';let t=document.createElement('span');t.className='target';t.textContent=target;let e=document.createElement('span');e.className='ending';e.textContent=ending;row.append(t,e);box.append(row)}}else box.textContent='시간을 한국어로 읽어요.';
+  $('stepBtn').textContent=shown?'다음 시간 ›':'정답 보기';
+  $('skipBtn').textContent='건너뛰기 ›';$('skipBtn').disabled=shown;
+  $('prevBtn').disabled=!shown&&cursor===0;
+  fitClock();
 }
-
-function formatAnswer(h,m){
-  const hWord = koreanHours[h%12];
-  if(m===0) return `${hWord} 시예요.`;
-  if(m===30) return `${hWord} 시 삼십 분이에요.<br><span style="color:var(--accent-2)">${hWord} 시 반이에요.</span>`;
-  return `${hWord} 시 ${sino(m)} 분이에요.`;
+function fitClock(){
+  if(!history.length)return;const zone=$('clockZone'),w=zone.clientWidth,h=zone.clientHeight;if(w<2||h<2)return;
+  if(item().mode==='digital'){let el=$('digital');el.style.fontSize='100px';const textWidth=[...el.children].reduce((s,n)=>s+n.getBoundingClientRect().width,0);const fit=Math.min(w*.94/Math.max(textWidth,1)*100,h*.88);el.style.fontSize=Math.max(18,Math.floor(fit))+'px'}
+  else drawDial(Math.floor(Math.min(w,h)*.99));
 }
-
-function setupHours(){
-  const min=$('#hourMin'), max=$('#hourMax');
-  for(let h=1; h<=12; h++){
-    const a=document.createElement('option'); a.value=h; a.textContent=`${h}시`; min.appendChild(a);
-    const b=document.createElement('option'); b.value=h; b.textContent=`${h}시`; max.appendChild(b);
-  }
-  min.value='1'; max.value='12';
+function drawDial(size){
+  if(size<10)return;const c=$('dial'),dpr=Math.min(window.devicePixelRatio||1,3);c.width=Math.round(size*dpr);c.height=Math.round(size*dpr);c.style.width=size+'px';c.style.height=size+'px';const x=c.getContext('2d');x.scale(c.width/360,c.height/360);x.translate(180,180);
+  x.beginPath();x.arc(0,0,170,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.strokeStyle='#26364f';x.lineWidth=5;x.stroke();
+  for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,r1=i%5===0?148:155,r2=163;x.beginPath();x.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);x.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);x.lineWidth=i%5===0?3.8:1.5;x.strokeStyle=i%5===0?'#26364f':'#aab2c0';x.stroke()}
+  x.textAlign='center';x.textBaseline='middle';x.font='800 23px system-ui, sans-serif';x.fillStyle='#18233c';
+  for(let i=1;i<=12;i++){if(cfg.level==='hard'&&i%3!==0)continue;const a=i*Math.PI/6-Math.PI/2;x.fillText(String(i),Math.cos(a)*125,Math.sin(a)*125)}
+  function hand(theta,len,width,color){x.beginPath();x.moveTo(-Math.sin(theta)*12,Math.cos(theta)*12);x.lineTo(Math.sin(theta)*len,-Math.cos(theta)*len);x.strokeStyle=color;x.lineWidth=width;x.lineCap='round';x.stroke()}
+  const p=item();hand((p.h%12+p.m/60)*Math.PI/6,83,11,'#18233c');hand(p.m*Math.PI/30,129,6.5,'#dc5546');
+  x.beginPath();x.arc(0,0,7,0,Math.PI*2);x.fillStyle='#18233c';x.fill();
 }
-
-function getRandomTime(){
-  let minH=+$('#hourMin').value, maxH=+$('#hourMax').value;
-  if(minH>maxH){ [minH,maxH]=[maxH,minH]; }
-  const hour = Math.floor(Math.random()*(maxH-minH+1))+minH;
-  const step=+$('#minuteStep').value;
-  let minute=0;
-  if(step<60){
-    const count=Math.floor(60/step);
-    minute=Math.floor(Math.random()*count)*step;
-  }
-  return {hour,minute};
+function unlocked(){if(!sound)return;try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch(e){}}
+function tone(freq,duration,vol=.06,type='sine',offset=0){if(!sound||!ctx||ctx.state!=='running')return;try{const now=ctx.currentTime+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+.004);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+duration+.01)}catch(e){}}
+function tick(n){tone(n%2?950:700,.04,.055,'triangle')}
+function cheerSound(){tone(540,.065,.055,'triangle');tone(760,.09,.06,'triangle',.09)}
+function setPhase(next,ms){phase=next;totalMs=ms;remaining=ms;deadline=performance.now()+ms;paused=false;lastTick=Math.ceil(ms/1000);paintTimer()}
+function stopClock(){phase='idle';deadline=0;remaining=0;totalMs=0;paused=false;lastTick=-1;paintTimer()}
+function startReading(){if(cfg.timer>0){setPhase('reading',cfg.timer*1000);tick(cfg.timer)}else stopClock()}
+function paintTimer(){
+  const visible=phase!=='idle';$('timer').hidden=!visible;if(!visible)return;
+  const left=phase==='expired'?0:paused?remaining:Math.max(0,deadline-performance.now());
+  const ratio=totalMs?Math.min(1,left/totalMs):0;
+  $('timerFill').style.width=(ratio*100)+'%';$('timer').dataset.alert=String(phase==='reading'&&left<=2000||phase==='expired');
+  $('timerText').textContent=(phase==='answer'?'정답 ':'')+(Math.ceil(left/100)/10).toFixed(1)+'초';
+  $('timer').querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(Math.round(ratio*100)));
+  $('pauseBtn').hidden=phase==='expired';$('pauseBtn').textContent=paused?'계속':'일시정지';
 }
-
-function chooseDisplayMode(){
-  if(state.mode==='random') return Math.random()<.5?'analog':'digital';
-  return state.mode;
+function togglePause(){if(phase==='idle'||phase==='expired')return;if(paused){deadline=performance.now()+remaining;paused=false}else{remaining=Math.max(0,deadline-performance.now());paused=true}paintTimer()}
+function reveal(automatic=false){if(shown)return;shown=true;if(automatic&&cfg.autoNext)setPhase('answer',cfg.answerSeconds*1000);else stopClock();render()}
+function step(){unlocked();if(shown)advance();else reveal()}
+function advance(){
+  stopClock();const p=item();let celebrate=false;
+  if(shown&&!completed.has(p.id)){completed.add(p.id);if(cfg.challenge){challengeTotal++;celebrate=challengeTotal%cfg.n===0}}
+  if(cursor+1<history.length)cursor++;else{history.push(newProblem());cursor++}
+  shown=false;render();
+  if(celebrate){$('challengeLabel').textContent=cfg.n+' / '+cfg.n+' 도전';$('cheerText').textContent=cfg.n+'문제 읽기 완료!';$('celebration').hidden=false;$('app').inert=true;cheerSound();$('continueBtn').focus()}else startReading();
 }
-
-function renderClock(){
-  const card=$('#clockCard');
-  card.innerHTML='';
-  card.classList.remove('flash');
-  void card.offsetWidth;
-  card.classList.add('flash');
-
-  state.displayMode=chooseDisplayMode();
-  if(state.displayMode==='digital'){
-    const d=document.createElement('div');
-    d.className='digital';
-    d.textContent=`${String(state.hour).padStart(2,'0')}:${String(state.minute).padStart(2,'0')}`;
-    card.appendChild(d);
-  } else {
-    const clock=document.createElement('div');
-    clock.className='analog';
-
-    for(let i=0;i<60;i++){
-      const tick=document.createElement('div');
-      tick.className='tick'+(i%5===0?' major':'');
-      tick.style.transform=`translate(-50%,-50%) rotate(${i*6}deg)`;
-      clock.appendChild(tick);
-    }
-    const numeralSets = {
-      easy: [
-        {n:12,a:-90},{n:1,a:-60},{n:2,a:-30},{n:3,a:0},
-        {n:4,a:30},{n:5,a:60},{n:6,a:90},{n:7,a:120},
-        {n:8,a:150},{n:9,a:180},{n:10,a:210},{n:11,a:240}
-      ],
-      hard: [
-        {n:12,a:-90},{n:3,a:0},{n:6,a:90},{n:9,a:180}
-      ]
-    };
-    numeralSets[state.analogLevel].forEach(({n,a})=>{
-      const r = 39;
-      const rad = a * Math.PI / 180;
-      const x = 50 + Math.cos(rad) * r;
-      const y = 50 + Math.sin(rad) * r;
-      const el=document.createElement('div');
-      el.className='num';
-      el.textContent=n;
-      el.style.left=`${x}%`;
-      el.style.top=`${y}%`;
-      clock.appendChild(el);
-    });
-
-    const hourHand=document.createElement('div');
-    hourHand.className='hand hour-hand';
-    hourHand.style.transform=`rotate(${(state.hour%12)*30 + state.minute*.5}deg)`;
-    const minuteHand=document.createElement('div');
-    minuteHand.className='hand minute-hand';
-    minuteHand.style.transform=`rotate(${state.minute*6}deg)`;
-    const center=document.createElement('div');
-    center.className='center';
-
-    clock.append(hourHand,minuteHand,center);
-    card.appendChild(clock);
-  }
+function previous(){unlocked();stopClock();if(shown){shown=false;render();startReading()}else if(cursor>0){cursor--;shown=true;render()}}
+function dismissCheer(){if($('celebration').hidden)return;$('celebration').hidden=true;$('app').inert=false;render();startReading();$('stepBtn').focus({preventScroll:true})}
+function pulse(){if(phase==='idle'||phase==='expired'||paused||!$('settingsOverlay').hidden||!$('celebration').hidden)return;let left=Math.max(0,deadline-performance.now()),t=Math.ceil(left/1000);if(phase==='reading'&&t!==lastTick){lastTick=t;if(t>0)tick(t)}
+  if(left<=0){if(phase==='answer'){advance();return}if(cfg.autoAnswer){reveal(true);return}if(cfg.autoNext){advance();return}phase='expired';tone(490,.10,.045,'triangle')}paintTimer()
 }
-
-function setAnswer(show){
-  state.answerShown=show;
-  const box=$('#answerBox');
-  if(show){
-    box.className='answer-text';
-    box.innerHTML=formatAnswer(state.hour,state.minute);
-    $('#answerBtn').textContent='정답 숨기기';
-  } else {
-    box.className='answer-hidden';
-    box.textContent='정답을 확인해 보세요.';
-    $('#answerBtn').textContent='정답 보기';
-  }
+setInterval(pulse,50);
+function reflect(){
+  const pairs=[['modeChoices',draft.mode],['levelChoices',draft.level],['timerChoices',String(draft.timer)]];
+  for(const [id,v] of pairs)for(const btn of $(id).querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.value===v));
+  $('hourMin').value=draft.min;$('hourMax').value=draft.max;$('minuteStep').value=draft.step;$('autoAnswer').checked=draft.autoAnswer;$('autoNext').checked=draft.autoNext;$('answerSeconds').value=draft.answerSeconds;$('challengeOn').checked=draft.challenge;$('challengeN').value=draft.n;
+  refreshSettings()
 }
-
-function beep(freq=880,duration=.12){
-  if(!state.sound) return;
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const osc=ctx.createOscillator(), gain=ctx.createGain();
-    osc.frequency.value=freq; osc.type='sine';
-    gain.gain.setValueAtTime(.0001,ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.01);
-    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime+duration+.02);
-  }catch(e){}
+function refreshSettings(){
+  const max=poolSize(draft);$('challengeN').max=max;$('challengeN').disabled=!draft.challenge;
+  $('poolHelp').textContent='현재 범위: '+max+'개 시간 · 최대 '+max+'문제';
+  const active=draft.timer>0;$('autoAnswer').disabled=!active;$('autoNext').disabled=!active;$('answerSeconds').disabled=!(active&&draft.autoAnswer&&draft.autoNext)
 }
-
-function tickSound(){
-  if(!state.sound || state.timer===0) return;
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const osc=ctx.createOscillator(), gain=ctx.createGain();
-    osc.type='square';
-    osc.frequency.value=state.tickFlip ? 980 : 760;
-    state.tickFlip=!state.tickFlip;
-    gain.gain.setValueAtTime(.0001,ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.028,ctx.currentTime+.003);
-    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.045);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime+.055);
-  }catch(e){}
+function openSettings(){
+  if(!$('settingsOverlay').hidden)return;unlocked();draft={...cfg};modalSuspended=phase!=='idle'&&phase!=='expired';wasPaused=paused;if(modalSuspended&&!paused)togglePause();
+  reflect();$('settingsOverlay').hidden=false;$('settingsBtn').setAttribute('aria-expanded','true');$('app').inert=true;$('closeSettings').focus()
 }
-function startTicking(){
-  stopTicking();
-  if(state.timer===0 || !state.sound) return;
-  tickSound();
-  state.tickInterval=setInterval(tickSound,1000);
+function closeSettings(apply=false,restart=false){
+  if($('settingsOverlay').hidden)return;
+  let changed=false;
+  if(apply){draft.n=Math.max(1,Math.min(poolSize(draft),Math.floor(Number($('challengeN').value)||1)));changed=Object.keys(cfg).some(k=>cfg[k]!==draft[k]);cfg={...draft}}
+  $('settingsOverlay').hidden=true;$('app').inert=false;$('settingsBtn').setAttribute('aria-expanded','false');
+  if(restart||changed)resetSession();else if(modalSuspended&&!wasPaused&&paused)togglePause();
+  modalSuspended=false;draft=null;$(apply?'stepBtn':'settingsBtn').focus({preventScroll:true})
 }
-function stopTicking(){
-  clearInterval(state.tickInterval);
-  state.tickInterval=null;
-}
-
-
-function clearTimers(){
-  clearInterval(state.interval); state.interval=null;
-  clearTimeout(state.autoTimeout); state.autoTimeout=null;
-  stopTicking();
-}
-
-function startTimer(){
-  clearTimers();
-  const total=state.timer;
-  const stage=$('#stage');
-  stage.classList.remove('timeup');
-
-  if(total===0){
-    $('#timerText').textContent='∞';
-    $('#timerFill').style.width='100%';
-    $('#timerHint').textContent='제한 시간 없음';
-    state.running=false;
-    return;
-  }
-
-  state.running=true;
-  state.startedAt=performance.now();
-  startTicking();
-  $('#timerHint').textContent='제한 시간';
-  $('#timerText').textContent=total.toFixed(1);
-  $('#timerFill').style.width='100%';
-
-  state.interval=setInterval(()=>{
-    const elapsed=(performance.now()-state.startedAt)/1000;
-    const remain=Math.max(0,total-elapsed);
-    $('#timerText').textContent=remain.toFixed(1);
-    $('#timerFill').style.width=`${(remain/total)*100}%`;
-
-    if(remain<=0){
-      clearInterval(state.interval);
-      state.interval=null;
-      state.running=false;
-      stopTicking();
-      stage.classList.add('timeup');
-      $('#timerText').textContent='0.0';
-      $('#timerFill').style.width='0%';
-      beep(660,.18);
-      setTimeout(()=>beep(520,.18),120);
-
-      if($('#autoAnswer').checked) setAnswer(true);
-
-      if($('#autoNext').checked){
-        state.autoTimeout=setTimeout(nextQuestion, $('#autoAnswer').checked ? 1800 : 900);
-      }
-    }
-  },70);
-}
-
-function nextQuestion(){
-  clearTimers();
-  const {hour,minute}=getRandomTime();
-  state.hour=hour; state.minute=minute;
-  setAnswer(false);
-  renderClock();
-  $('#roundLabel').textContent=`문제 ${state.round++}`;
-  $('#stage').classList.remove('timeup');
-  startTimer();
-  beep(980,.08);
-}
-
-function restart(){
-  state.round=1;
-  nextQuestion();
-}
-
-function toggleFullscreen(){
-  const app=$('#app');
-  if(!document.fullscreenElement){
-    document.documentElement.requestFullscreen?.();
-    app.classList.add('fullscreen');
-  }else{
-    document.exitFullscreen?.();
-    app.classList.remove('fullscreen');
-  }
-}
-document.addEventListener('fullscreenchange',()=>{
-  if(!document.fullscreenElement) $('#app').classList.remove('fullscreen');
+for(let h=1;h<=12;h++)for(const id of ['hourMin','hourMax']){const opt=document.createElement('option');opt.value=h;opt.textContent=h+'시';$(id).append(opt)}
+for(const [id,key] of [['modeChoices','mode'],['levelChoices','level'],['timerChoices','timer']])$(id).addEventListener('click',e=>{let b=e.target.closest('button[data-value]');if(!b)return;draft[key]=key==='timer'?Number(b.dataset.value):b.dataset.value;reflect()});
+$('hourMin').onchange=()=>{draft.min=Number($('hourMin').value);if(draft.min>draft.max)draft.max=draft.min;draft.n=Math.min(draft.n,poolSize(draft));reflect()};
+$('hourMax').onchange=()=>{draft.max=Number($('hourMax').value);if(draft.max<draft.min)draft.min=draft.max;draft.n=Math.min(draft.n,poolSize(draft));reflect()};
+$('minuteStep').onchange=()=>{draft.step=Number($('minuteStep').value);draft.n=Math.min(draft.n,poolSize(draft));reflect()};
+for(const id of ['autoAnswer','autoNext','challengeOn'])$(id).onchange=()=>{draft[id==='challengeOn'?'challenge':id]=$(id).checked;refreshSettings()};
+$('answerSeconds').onchange=()=>draft.answerSeconds=Number($('answerSeconds').value);
+$('challengeN').oninput=()=>{draft.n=$('challengeN').value};
+$('settingsBtn').onclick=openSettings;$('closeSettings').onclick=()=>closeSettings();$('applySettings').onclick=()=>closeSettings(true);$('restartBtn').onclick=()=>closeSettings(true,true);
+$('settingsOverlay').addEventListener('click',e=>{if(e.target===$('settingsOverlay'))closeSettings()});
+$('stepBtn').onclick=step;$('prevBtn').onclick=previous;$('skipBtn').onclick=()=>{unlocked();advance()};$('continueBtn').onclick=dismissCheer;$('pauseBtn').onclick=()=>{unlocked();togglePause()};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundIcon').textContent=sound?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'효과음 끄기':'효과음 켜기');if(sound)unlocked()};
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();else window.scrollTo(0,0)}catch{}}
+$('fullscreenBtn').onclick=fullscreen;document.addEventListener('fullscreenchange',()=>{$('fullWord').textContent=document.fullscreenElement?' 전체화면 종료':' 전체화면';$('fullscreenBtn').setAttribute('aria-label',document.fullscreenElement?'전체화면 종료':'전체화면');fitClock()});if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$('fullscreenBtn').hidden=true;
+document.addEventListener('keydown',e=>{
+  const k=e.key,lower=k.toLowerCase();
+  if(!$('settingsOverlay').hidden){if(k==='Escape'){e.preventDefault();closeSettings()}return}
+  if(!$('celebration').hidden){if(['Enter',' ','ArrowRight','PageDown','Escape'].includes(k)){e.preventDefault();dismissCheer()}return}
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if((k===' '||k==='Enter')&&e.target.tagName==='BUTTON')return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();step()}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();previous()}else if(lower==='a'){e.preventDefault();unlocked();reveal()}else if(lower==='f'){e.preventDefault();fullscreen()}else if(lower==='p'){e.preventDefault();unlocked();togglePause()}
 });
-
-$$('#modeSegment .seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
-  $$('#modeSegment .seg-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active'); state.mode=btn.dataset.mode; nextQuestion();
-}));
-
-$$('#analogLevelSegment .seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
-  $$('#analogLevelSegment .seg-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  state.analogLevel=btn.dataset.level;
-  if(state.displayMode==='analog' || state.mode==='analog') renderClock();
-}));
-
-$$('#timerSegment .seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
-  $$('#timerSegment .seg-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active'); state.timer=+btn.dataset.time; startTimer();
-}));
-
-$('#nextBtn').addEventListener('click',nextQuestion);
-$('#restartBtn').addEventListener('click',restart);
-$('#answerBtn').addEventListener('click',()=>setAnswer(!state.answerShown));
-$('#soundBtn').addEventListener('click',()=>{
-  state.sound=!state.sound;
-  $('#soundBtn').textContent=state.sound?'🔊':'🔇';
-  if(state.sound){
-    beep(880,.08);
-    if(state.running && state.timer>0) startTicking();
-  }else{
-    stopTicking();
-  }
-});
-$('#fullscreenBtn').addEventListener('click',toggleFullscreen);
-
-$('#hourMin').addEventListener('change',nextQuestion);
-$('#hourMax').addEventListener('change',nextQuestion);
-$('#minuteStep').addEventListener('change',nextQuestion);
-
-document.addEventListener('keydown',(e)=>{
-  if(e.code==='Space'){e.preventDefault();nextQuestion();}
-  if(e.key.toLowerCase()==='a') setAnswer(!state.answerShown);
-  if(e.key.toLowerCase()==='f') toggleFullscreen();
-});
-
-
-const settingsToggle=$('#settingsToggle');
-settingsToggle.addEventListener('click',()=>{
-  const main=$('.main');
-  const collapsed=main.classList.toggle('panel-collapsed');
-  settingsToggle.textContent=collapsed?'⚙ 설정 열기':'⚙ 설정 접기';
-  settingsToggle.setAttribute('aria-expanded',String(!collapsed));
-});
-
-setupHours();
-nextQuestion();
+document.addEventListener('pointerdown',unlocked,{passive:true});new ResizeObserver(fitClock).observe($('clockZone'));window.addEventListener('resize',fitClock);
+resetSession();
 </script>
 </body>
 </html>
